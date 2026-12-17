@@ -418,64 +418,24 @@ const Home = () => {
       });
     });
 
-    /**
-     * listen to the resize event on the window which is fired when the
-     * user resizes the window.
-     *
-     * We're using this to resize the canvas when the user resizes the
-     * window.
-     */
-    window.addEventListener("resize", () => {
-      handleResize({
-        canvas: fabricRef.current,
-      });
-    });
-
-    /**
-     * listen to the key down event on the window which is fired when the
-     * user presses a key on the keyboard.
-     *
-     * We're using this to perform some actions like delete, copy, paste, etc when the user presses the respective keys on the keyboard.
-     */
-    window.addEventListener("keydown", (e) =>
+    // Leaving /editor must release shortcuts and references to this canvas.
+    const onResize = () => handleResize({ canvas });
+    const onKeyDown = (e: KeyboardEvent) =>
       handleKeyDown({
         e,
-        canvas: fabricRef.current,
+        canvas,
         undo,
         redo,
         syncShapeInStorage,
         deleteShapeFromStorage,
-      })
-    );
-
-    // dispose the canvas and remove the event listeners when the component unmounts
-    return () => {
-      /**
-       * dispose is a method provided by Fabric that allows you to dispose
-       * the canvas. It clears the canvas and removes all the event
-       * listeners
-       *
-       * dispose: http://fabricjs.com/docs/fabric.Canvas.html#dispose
-       */
-      canvas.dispose();
-
-      // remove the event listeners
-      window.removeEventListener("resize", () => {
-        handleResize({
-          canvas: null,
-        });
       });
 
-      window.removeEventListener("keydown", (e) =>
-        handleKeyDown({
-          e,
-          canvas: fabricRef.current,
-          undo,
-          redo,
-          syncShapeInStorage,
-          deleteShapeFromStorage,
-        })
-      );
+    window.addEventListener("resize", onResize);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("keydown", onKeyDown);
+      canvas.dispose();
     };
   }, [canvasRef]); // run this effect only once when the component mounts and the canvasRef changes
 

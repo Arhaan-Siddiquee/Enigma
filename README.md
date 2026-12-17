@@ -31,10 +31,19 @@ Enigma is a free, open-source design and prototyping tool that enables real-time
 Clone the repository and install dependencies:
 
 ```sh
-git clone https://github.com/your-username/enigma.git
-cd enigma
-npm install
+git clone https://github.com/Arhaan-Siddiquee/Enigma.git
+cd Enigma
+npm ci
 ```
+
+## Landing page and editor
+
+Run the Next.js app from the repository root. Both routes use the same deployment.
+
+- [Home](https://test-enigma-nine.vercel.app/) includes the interactive landing page. Its playground runs locally and never writes to the shared canvas.
+- [Editor](https://test-enigma-nine.vercel.app/editor) opens the existing Liveblocks room, `fig-room`. Share this URL for direct access. Everyone in that room can see and change the same design.
+
+To run the editor locally, create `.env.local` at the repository root and set `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` to a **public** key from a development Liveblocks project. The landing page works without a key. In Vercel, set the same variable name for each applicable environment before building. Use separate development and production projects to keep test edits isolated.
 
 ## 🚀 Running the Project
 

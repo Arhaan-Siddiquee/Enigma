@@ -16,7 +16,9 @@ const workSans = Work_Sans({
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
   <html lang='en'>
-    <body className={`${workSans.className} ${workSans.variable} bg-primary-grey-200`}>
+    <body
+      className={`${workSans.className} ${workSans.variable} bg-primary-grey-200`}
+    >
       {children}
     </body>
   </html>
