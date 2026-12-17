@@ -271,6 +271,8 @@
   box-shadow: 0 10px 36px #0005;
 }
 .editor-menu[role='menu'], .editor-menu[role='listbox'], .editor-thread { border-radius: 12px; }
+/* Release the canvas immediately when a menu closes, even over the first drag. */
+.editor-menu[role][data-state='closed'] { animation: none; }
 .editor-shapes, .editor-shortcuts {
   padding: 6px;
   display: flex;
@@ -344,3 +346,6 @@
   .editor-field, .editor-layer-list > div { transition: border-color .16s, background-color .16s; }
 }
 @keyframes editor-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .editor-menu[role][data-state] { animation: none; }
+}
