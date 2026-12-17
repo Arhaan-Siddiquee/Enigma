@@ -10,7 +10,7 @@ type Props = {
 const PinnedComposer = ({ onComposerSubmit, ...props }: Props) => {
   return (
     <div className="absolute flex gap-4" {...props}>
-      <div className="select-none relative w-9 h-9 shadow rounded-tl-md rounded-tr-full rounded-br-full rounded-bl-full bg-white flex justify-center items-center">
+      <div className="select-none relative w-9 h-9 shadow rounded-tl-md rounded-tr-full rounded-br-full rounded-bl-full editor-pin flex justify-center items-center">
         <Image
           src={`https://liveblocks.io/avatars/avatar-${Math.floor(Math.random() * 30)}.png`}
           alt="someone"
@@ -19,7 +19,7 @@ const PinnedComposer = ({ onComposerSubmit, ...props }: Props) => {
           className="rounded-full"
         />
       </div>
-      <div className="shadow bg-white rounded-lg flex flex-col text-sm min-w-96 overflow-hidden p-2">
+      <div className="shadow editor-thread rounded-lg flex flex-col text-sm min-w-96 overflow-hidden p-2">
         {/**
          * We're using the Composer component to create a new comment.
          * Liveblocks provides a Composer component that allows to

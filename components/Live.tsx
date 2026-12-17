@@ -223,7 +223,7 @@ const Live = ({ canvasRef, undo, redo }: Props) => {
   return (
     <ContextMenu>
       <ContextMenuTrigger
-        className="relative flex h-full w-full flex-1 items-center justify-center"
+        className="editor-canvas relative flex h-full w-full flex-1 items-center justify-center"
         id="canvas"
         style={{
           cursor: cursorState.mode === CursorMode.Chat ? "none" : "auto",
@@ -272,15 +272,14 @@ const Live = ({ canvasRef, undo, redo }: Props) => {
         <Comments />
       </ContextMenuTrigger>
 
-      <ContextMenuContent className="right-menu-content">
+      <ContextMenuContent className="editor-menu editor-shortcuts">
         {shortcuts.map((item) => (
           <ContextMenuItem
             key={item.key}
-            className="right-menu-item"
             onClick={() => handleContextMenuClick(item.name)}
           >
             <p>{item.name}</p>
-            <p className="text-xs text-primary-grey-300">{item.shortcut}</p>
+            <p className="text-xs">{item.shortcut}</p>
           </ContextMenuItem>
         ))}
       </ContextMenuContent>

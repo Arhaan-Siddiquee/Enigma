@@ -5,74 +5,90 @@ import Link from "next/link";
 import { memo } from "react";
 
 import { navElements } from "@/constants";
-import { ActiveElement, NavbarProps } from "@/types/type";
+import { ActiveElement, NavbarProps, ShapesMenuProps } from "@/types/type";
 
+import { Mark } from "./Mark";
 import { Button } from "./ui/button";
 import ShapesMenu from "./ShapesMenu";
 import ActiveUsers from "./users/ActiveUsers";
 import { NewThread } from "./comments/NewThread";
 
-const Navbar = ({ activeElement, imageInputRef, handleImageUpload, handleActiveElement }: NavbarProps) => {
+const Navbar = ({
+  activeElement,
+  imageInputRef,
+  handleImageUpload,
+  handleActiveElement,
+}: NavbarProps) => {
   const isActive = (value: string | Array<ActiveElement>) =>
     (activeElement && activeElement.value === value) ||
-    (Array.isArray(value) && value.some((val) => val?.value === activeElement?.value));
+    (Array.isArray(value) &&
+      value.some((val) => val?.value === activeElement?.value));
 
   return (
-    <nav className="flex select-none items-center justify-between gap-4 bg-primary-black px-5 text-white">
-      <Link href="/" prefetch={false} aria-label="Enigma home">
-        <Image src="/assets/logo.svg" alt="Enigma" width={58} height={20} />
+    <nav className='editor-bar' aria-label='Canvas tools'>
+      <Link
+        href='/'
+        prefetch={false}
+        aria-label='Enigma home'
+        className='editor-brand'
+      >
+        <Mark />
+        <span>Enigma</span>
       </Link>
 
-      <ul className="flex flex-row">
-        {navElements.map((item: ActiveElement | any) => (
+      <ul className='editor-tools'>
+        {navElements.map((item) => (
           <li
             key={item.name}
             onClick={() => {
               if (Array.isArray(item.value)) return;
-              handleActiveElement(item);
+              handleActiveElement(item as ActiveElement);
             }}
-            className={`group px-2.5 py-5 flex justify-center items-center
-            ${isActive(item.value) ? "bg-primary-green" : "hover:bg-primary-grey-200"}
-            `}
+            data-tool={Array.isArray(item.value) ? "shapes" : item.value}
+            data-active={
+              isActive(item.value) ||
+              (!activeElement?.value && item.value === "select")
+            }
           >
-            {/* If value is an array means it's a nav element with sub options i.e., dropdown */}
             {Array.isArray(item.value) ? (
               <ShapesMenu
-                item={item}
+                item={item as ShapesMenuProps["item"]}
                 activeElement={activeElement}
                 imageInputRef={imageInputRef}
                 handleActiveElement={handleActiveElement}
                 handleImageUpload={handleImageUpload}
               />
-            ) : item?.value === "comments" ? (
-              // If value is comments, trigger the NewThread component
+            ) : item.value === "comments" ? (
               <NewThread>
-                <Button className="relative w-5 h-5 object-contain">
+                <Button title={item.name}>
                   <Image
                     src={item.icon}
                     alt={item.name}
-                    fill
-                    className={isActive(item.value) ? "invert" : ""}
+                    width={19}
+                    height={19}
                   />
                 </Button>
               </NewThread>
             ) : (
-              <Button className="relative w-5 h-5 object-contain">
-                <Image
-                  src={item.icon}
-                  alt={item.name}
-                  fill
-                  className={isActive(item.value) ? "invert" : ""}
-                />
+              <Button
+                title={item.value === "reset" ? "Reset canvas" : item.name}
+              >
+                <Image src={item.icon} alt={item.name} width={19} height={19} />
               </Button>
             )}
           </li>
         ))}
       </ul>
 
-      <ActiveUsers />
+      <div className='editor-presence'>
+        <span>Shared canvas</span>
+        <ActiveUsers />
+      </div>
     </nav>
   );
 };
 
-export default memo(Navbar, (prevProps, nextProps) => prevProps.activeElement === nextProps.activeElement);
+export default memo(
+  Navbar,
+  (prevProps, nextProps) => prevProps.activeElement === nextProps.activeElement
+);

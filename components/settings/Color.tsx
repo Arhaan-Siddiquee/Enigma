@@ -15,22 +15,21 @@ const Color = ({
   attributeType,
   handleInputChange,
 }: Props) => (
-  <div className='flex flex-col gap-3 border-b border-primary-grey-200 p-5'>
-    <h3 className='text-[10px] uppercase'>{placeholder}</h3>
+  <div className='editor-group'>
+    <h3>{placeholder}</h3>
     <div
-      className='flex items-center gap-2 border border-primary-grey-200'
+      className='editor-field editor-color'
       onClick={() => inputRef.current.click()}
     >
       <input
         type='color'
+        aria-label={attributeType}
         value={attribute}
         ref={inputRef}
         onChange={(e) => handleInputChange(attributeType, e.target.value)}
       />
-      <Label className='flex-1'>{attribute}</Label>
-      <Label className='flex h-6 w-8 items-center justify-center bg-primary-grey-100 text-[10px] leading-3'>
-        90%
-      </Label>
+      <Label>{attribute || "None"}</Label>
+      <Label>90%</Label>
     </div>
   </div>
 );

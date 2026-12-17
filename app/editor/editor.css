@@ -1,0 +1,346 @@
+/* Dialogs and menus render outside the editor through Radix portals. */
+.editor-shell, .editor-menu, .editor-thread, .editor-pin, .editor-reactions {
+  --ember: #ff682e;
+  --line: #ffffff17;
+  --muted: #b7aeaa;
+  --panel: #121112;
+  --surface: #201e1f;
+  --highlight: #ff67261f;
+  color: #fff9f4;
+  color-scheme: dark;
+}
+
+:is(.editor-shell, .editor-menu, .editor-thread),
+:is(.editor-shell, .editor-menu, .editor-thread) * {
+  font-family: var(--font-work-sans), Arial, sans-serif;
+}
+
+.editor-shell {
+  --bar-height: 60px;
+  background: #090808;
+  letter-spacing: -.02em;
+}
+
+.editor-shell :is(a, button):focus-visible,
+.editor-menu button:focus-visible {
+  outline: 2px solid #ffad81;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.editor-loader {
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 14px;
+  background: radial-gradient(ellipse 46% 60% at 50% 60%, #491708, transparent);
+}
+.editor-loader svg { color: var(--ember); width: 48px; height: 48px; }
+
+/* Match the original toolbar height and panel widths used to size Fabric. */
+.editor-bar {
+  display: grid;
+  height: var(--bar-height);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse 240px 120px at 0 0, #431909, transparent), #0a090a;
+  user-select: none;
+}
+.editor-brand, .editor-presence, .editor-tools, .editor-tools li {
+  display: flex;
+  align-items: center;
+}
+.editor-brand {
+  justify-self: start;
+  gap: 7px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.065em;
+}
+.editor-brand svg { width: 26px; height: 26px; color: #ff5a21; }
+.editor-presence { justify-self: end; gap: 15px; font-size: 13px; color: #ded4d0; }
+.editor-presence > span { display: flex; align-items: center; gap: 8px; }
+.editor-presence > span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 8px #ff682e88;
+}
+.editor-self { border: 2px solid #0b0909; box-shadow: 0 0 0 1.5px var(--ember); }
+.editor-tools {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #ffffff1c;
+  border-radius: 14px;
+  background: linear-gradient(#242122,#181617);
+}
+.editor-tools :is([data-tool='delete'], [data-tool='comments']) {
+  position: relative;
+  margin-left: 14px;
+}
+.editor-tools :is([data-tool='delete'], [data-tool='comments'])::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: -9px;
+  height: 19px;
+  width: 1px;
+  background: #ffffff26;
+}
+.editor-tools button {
+  padding: 0;
+  width: 40px;
+  height: 36px;
+  border-radius: 10px;
+  gap: 4px;
+}
+.editor-tools [data-tool='shapes'] button { width: 52px; }
+.editor-tools button:hover, .editor-tools button[data-state='open'] { background: #ffffff14; }
+.editor-tools [data-active='true'] button {
+  color: #200e08;
+  background: var(--ember);
+  box-shadow: inset 0 1px #ffb985,0 2px 12px #ff58001f;
+}
+.editor-tools img, .editor-menu img, .editor-layer-list img { filter: brightness(0) invert(.93); }
+.editor-tools [data-active='true'] img { filter: brightness(.1); }
+
+/* This backdrop is behind the transparent drawing and never enters a PDF. */
+.editor-canvas {
+  min-width: min(300px, 100%);
+  background:
+    radial-gradient(#f6dfcf2b .8px, transparent 1px) center / 20px 20px,
+    radial-gradient(ellipse 80% 55% at 0 0, #a13b0f1a, transparent),
+    #211f20;
+}
+
+.editor-panel {
+  position: sticky;
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - var(--bar-height));
+  flex: 0 0 227px;
+  min-width: 227px;
+  background: var(--panel);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #514745 transparent;
+  user-select: none;
+}
+.editor-panel > * { flex-shrink: 0; }
+.editor-layers { left: 0; border-right: 1px solid var(--line); }
+.editor-design { right: 0; flex: 0 1 275px; border-left: 1px solid var(--line); }
+.editor-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 57px;
+  padding-inline: 18px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -.035em;
+}
+.editor-heading svg { color: var(--ember); }
+.editor-heading span {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: #ffffff0d;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.editor-empty {
+  text-align: center;
+  padding: 28px 24px;
+  background: radial-gradient(ellipse 60% 47% at 50% 34%, #a33a101f, transparent);
+}
+.editor-empty img { margin: 0 auto 12px; }
+.editor-empty strong { font-size: 14px; font-weight: 600; }
+.editor-empty p { font-size: 13px; color: var(--muted); margin: 6px auto 0; max-width: 154px; }
+.editor-layer-list { padding: 8px; }
+.editor-layer-list > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #e5ddda;
+  font-size: 14px;
+}
+.editor-layer-list > div:hover { background: var(--highlight); color: #ffac82; }
+
+.editor-group {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  gap: 11px;
+  border-bottom: 1px solid var(--line);
+}
+.editor-group h3 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.editor-field, .editor-typography button {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  gap: 9px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid #ffffff14;
+  font-size: 13px;
+  color: #f7efeb;
+  font-variant-numeric: tabular-nums;
+}
+.editor-field:hover, .editor-typography button:hover { border-color: #ffffff38; }
+.editor-field:focus-within, .editor-typography button:is(:focus,[data-state="open"]) {
+  border-color: var(--ember);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--highlight);
+}
+.editor-dimensions label { font-size: 12px; color: var(--muted); }
+.editor-field input[type='number'] {
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  font-size: 13px;
+}
+.editor-field input::placeholder { color: #b1a7a2; }
+.editor-typography button { gap: 4px; }
+.editor-typography button svg { flex-shrink: 0; }
+.editor-typography [data-property='fontSize'] { width: 38%; flex-shrink: 0; }
+.editor-color, .editor-color * { cursor: pointer; }
+.editor-color input {
+  width: 21px;
+  height: 21px;
+  border: 0;
+  border-radius: 5px;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.editor-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.editor-color input::-webkit-color-swatch { border: none; }
+.editor-color input::-moz-color-swatch { border: none; }
+.editor-color label { font-size: 13px; }
+.editor-color label:last-child {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+  padding-left: 10px;
+  border-left: 1px solid #ffffff26;
+}
+.editor-export {
+  margin-top: auto;
+  padding: 30px 18px 20px;
+  background: radial-gradient(ellipse 110% 115% at 88% 115%, #9f330b77, transparent);
+}
+.editor-export button {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  gap: 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--ember);
+  color: #200e08;
+  box-shadow: inset 0 1px 0 #ffc1948a, 0 3px 20px #ff4c001f;
+}
+.editor-export button:hover { background: #ff824e; }
+
+.editor-menu, .editor-thread, .editor-reactions, .editor-chat {
+  border: 1px solid #ffffff26;
+  background: #1b191a;
+  box-shadow: 0 10px 36px #0005;
+}
+.editor-menu[role='menu'], .editor-menu[role='listbox'], .editor-thread { border-radius: 12px; }
+.editor-shapes, .editor-shortcuts {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 184px;
+}
+.editor-shortcuts { width: 210px; }
+.editor-shortcuts p + p { color: var(--muted); }
+.editor-menu :is(button, [role='menuitem'], [role='option']) {
+  font-size: 13px;
+  font-weight: 400;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.editor-menu :is(button, [role='menuitem']) {
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+}
+.editor-shortcuts [role='menuitem'] { justify-content: space-between; }
+.editor-shapes button { justify-content: flex-start; gap: 12px; }
+.editor-menu :is(button, [role='menuitem'], [role='option']):is(:hover, [data-highlighted]) {
+  background: #ffffff10;
+}
+.editor-menu :is([data-selected='true'], [data-state='checked']) {
+  color: #ffab81;
+  background: var(--highlight);
+}
+.editor-thread .lb-root, .editor-shell .lb-root {
+  --lb-background: #1b191a;
+  --lb-foreground: #fff9f4;
+  --lb-accent: #ff682e;
+  --lb-accent-foreground: #200e08;
+  --lb-elevation-background: #292528;
+  --lb-radius: 9px;
+}
+.editor-pin { background: var(--ember); }
+.editor-reactions { white-space: nowrap; }
+.editor-chat { border-color: var(--ember); }
+
+/* Keep controls reachable on short screens and the existing mobile canvas full width. */
+@media (max-height: 700px) {
+  .editor-group { padding-block: 11px; gap: 8px; }
+  .editor-heading { height: 48px; }
+  .editor-export { padding-block: 16px; }
+}
+@media (max-width: 830px) {
+  .editor-presence > span { display: none; }
+  .editor-bar { padding-inline: 12px; }
+  .editor-typography button { padding-inline: 7px; }
+}
+@media (max-width: 639px) {
+  .editor-panel, .editor-brand span { display: none; }
+  .editor-tools { gap: 1px; }
+  .editor-tools button { width: clamp(30px, 9vw, 39px); }
+  .editor-tools [data-tool='shapes'] button { width: 40px; gap: 1px; }
+  .editor-tools [data-tool] { margin-left: 0; }
+  .editor-tools [data-tool]::before { display: none; }
+  .editor-tools img { width: 17px; height: 17px; }
+  .editor-presence { max-width: 100%; overflow-x: auto; padding: 3px; scrollbar-width: none; }
+  .editor-presence [data-tooltip] { width: 29px; height: 29px; }
+  .editor-bar { padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor-loader svg { animation: editor-spin 2.8s linear infinite; }
+  .editor-brand svg { transition: transform .55s cubic-bezier(.21,.77,.24,1); }
+  .editor-brand:hover svg { transform: rotate(135deg); }
+  .editor-export svg { transition: transform .2s; }
+  .editor-export:hover svg { transform: translateY(2px); }
+  .editor-field, .editor-layer-list > div { transition: border-color .16s, background-color .16s; }
+}
+@keyframes editor-spin { to { transform: rotate(360deg); } }

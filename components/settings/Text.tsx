@@ -15,12 +15,19 @@ import {
 const selectConfigs = [
   {
     property: "fontFamily",
+    label: "Font family",
     placeholder: "Choose a font",
     options: fontFamilyOptions,
   },
-  { property: "fontSize", placeholder: "30", options: fontSizeOptions },
+  {
+    property: "fontSize",
+    label: "Font size",
+    placeholder: "30",
+    options: fontSizeOptions,
+  },
   {
     property: "fontWeight",
+    label: "Font weight",
     placeholder: "Semibold",
     options: fontWeightOptions,
   },
@@ -39,10 +46,10 @@ const Text = ({
   fontWeight,
   handleInputChange,
 }: TextProps) => (
-  <div className='flex flex-col gap-3 border-b border-primary-grey-200 px-5 py-3'>
-    <h3 className='text-[10px] uppercase'>Text</h3>
+  <div className='editor-group editor-typography'>
+    <h3>Text</h3>
 
-    <div className='flex flex-col gap-3'>
+    <div className='flex flex-col gap-2'>
       {RenderSelect({
         config: selectConfigs[0],
         fontSize,
@@ -69,6 +76,7 @@ const Text = ({
 type Props = {
   config: {
     property: string;
+    label: string;
     placeholder: string;
     options: { label: string; value: string }[];
   };
@@ -96,24 +104,12 @@ const RenderSelect = ({
           : fontWeight
     }
   >
-    <SelectTrigger className='no-ring w-full rounded-sm border border-primary-grey-200'>
-      <SelectValue
-        placeholder={
-          config.property === "fontFamily"
-            ? "Choose a font"
-            : config.property === "fontSize"
-              ? "30"
-              : "Semibold"
-        }
-      />
+    <SelectTrigger aria-label={config.label} data-property={config.property}>
+      <SelectValue placeholder={config.placeholder} />
     </SelectTrigger>
-    <SelectContent className='border-primary-grey-200 bg-primary-black text-primary-grey-300'>
+    <SelectContent className='editor-menu'>
       {config.options.map((option) => (
-        <SelectItem
-          key={option.value}
-          value={option.value}
-          className=' hover:bg-primary-green hover:text-primary-black'
-        >
+        <SelectItem key={option.value} value={option.value}>
           {option.label}
         </SelectItem>
       ))}
