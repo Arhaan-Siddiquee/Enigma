@@ -1,14 +1,11 @@
 import { Work_Sans } from "next/font/google";
 
 import "./globals.css";
-import { TooltipProvider } from "@/components/ui/tooltip";
-
-import Room from "./Room";
 
 export const metadata = {
-  title: "Enigma",
+  title: "Enigma — Collaborative design editor",
   description:
-    "A minimalist Editor for Small Needs",
+    "Draw, arrange layers and leave comments together on a shared canvas. Enigma is a free, open-source design editor for the browser.",
 };
 
 const workSans = Work_Sans({
@@ -19,10 +16,8 @@ const workSans = Work_Sans({
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
   <html lang='en'>
-    <body className={`${workSans.className} bg-primary-grey-200`}>
-      <Room>
-        <TooltipProvider>{children}</TooltipProvider>
-      </Room>
+    <body className={`${workSans.className} ${workSans.variable} bg-primary-grey-200`}>
+      {children}
     </body>
   </html>
 );
