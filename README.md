@@ -1,51 +1,65 @@
 # Enigma
 
-[Open the editor](https://test-enigma-nine.vercel.app/editor) · [Classic shared canvas](https://test-enigma-nine.vercel.app/editor?classic=1) · [Feature matrix](docs/FEATURE_MATRIX.md)
+[Studio](https://test-enigma-nine.vercel.app/editor) · [Interactive tour](https://test-enigma-nine.vercel.app/#studio) · [Watch the screen recording](https://test-enigma-nine.vercel.app/demo.mp4) · [Download the Orbit file](https://test-enigma-nine.vercel.app/orbit.enigma)
 
-Enigma is a browser design editor. Start with a phone or desktop frame, draw inside it, and connect frames in **Prototype**. Use **Present** to try the flow. The screenshot shows a pair of editable screens built from text, shapes and gradients.
+Enigma is a browser editor for drawing interfaces, building components and trying out flows. Open a blank canvas without signing up. Your first draft stays in this browser.
 
-![Two mobile layouts in Enigma Studio](docs/editor.jpg)
+[![Screen recording of editing the Orbit exhibition artwork and trying its ticket prototype](docs/demo.webp)](https://test-enigma-nine.vercel.app/demo.mp4)
 
-## Saving and sharing
+## Try the file in the recording
 
-The default workspace saves to IndexedDB in the current browser. The menu opens recent documents, imports and local copies. Use **Export → enigma** for a portable backup before clearing browser data. The history panel stores checkpoints on this device.
+Download **orbit.enigma** above. In Studio, open the menu beside the orange mark, choose **Import**, then press **Shift + 1** to fit both screens. Select the orange background and change its fill. Hit **Present**, then click **Get your pass** to follow the transition. Both screens are built from editable layers.
 
-With Liveblocks configured, the Share panel can publish a separate, publicly editable copy. Anyone with the link can change that copy, including people who open a presentation link. Keep confidential work local. **Classic shared canvas** opens the existing Fabric drawing and its original comment threads, reactions and presence.
+## Bring someone in
 
-## Tools
+1. Sign in with Google or create an account and verify your email. Choose **Share → Create private copy**. The local draft stays on this device.
+2. Enter their email, choose **Can edit** or **Can view**, and select **Invite**. You can invite someone before they register.
+3. Send them the file link or have them open **Files & invitations** from their account. Invitations appear in the app and expire after seven days. Enigma does not send invitation emails.
+4. They sign in with the invited address and accept. The owner can change roles, renew expired invites and remove access in **Share**.
 
-| Keys | Action |
+Only the owner and accepted editors can change the file. **General access** starts restricted. The owner can enable a read-only link for anyone, including signed-out visitors. This exposes the entire document, including hidden layers. Turn it off to end anonymous access. Removing a member while the link is enabled still leaves them the same view as any visitor.
+
+Cloud copies support up to 3 MB of document data each. Changes sync every few seconds. Wait for **Synced** before closing a tab. Cloud checkpoints last for the session. Use **Save .enigma** for a portable backup of any design you can edit.
+
+## Around the canvas
+
+| Shortcut | Action |
 | --- | --- |
 | V, H, Space + drag | Select or pan |
 | F, R, O, L | Frame, rectangle, ellipse, line |
 | P, Shift + P, T | Pen, pencil, text |
-| Shift + A | Create a layout or arrange a frame |
-| Ctrl / ⌘ + K | Search commands |
+| Shift + A | Arrange a frame or create a layout |
+| Ctrl / ⌘ + K | Find a command |
 | Shift + 1, 2, 0 | Fit page, fit selection, actual size |
-| Tab | Hide or restore panels |
-| Ctrl / ⌘ + Z, Shift + Z | Undo, redo |
+| Tab | Hide or restore the panels |
 
-Select two overlapping shapes and choose **Build regions** to keep individual pieces. Select several shapes for boolean operations. Give main components the same **Component set** name and different **Variant** names to switch between them on an instance.
+Select overlapping shapes and choose **Build regions** to keep just the pieces you want. Turn a layer into a component and use named variants to switch between states. Add two keyframes in **Motion timeline** and record a WebM in a supported browser. Export the page or selection as PNG, JPEG, WebP, SVG or raster PDF.
 
-In **Motion timeline**, add a keyframe, edit the layer on the canvas, then add another keyframe at a later time. **Export WebM** records the animation in real time in supported browsers. Keep the tab in front until the download starts.
+## Run locally
 
-Use the inspector for constraints, effects, text, components, variables and generated CSS. Export a page or selection as PNG, JPEG, WebP, SVG or raster PDF. Batch exports use ZIP. Backdrop blur is preview-only and fonts can differ between devices. Code output is a starting point.
-
-## Run or host
-
-Use Node 22 or 24 with npm from the repository root.
+Use Node 22 or 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost](http://localhost:3000/editor). Local documents work without credentials. To enable collaboration, set `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` to a Liveblocks **public** project key in `.env.local` before building. Keep development rooms separate from production. Never put a secret key in that variable.
+Open [the local editor](http://localhost:3000/editor). Local files use IndexedDB. Clearing site data removes them. Fonts, OCR and portrait tools may download external assets.
 
-For a self-hosted deployment, run `npm run build` and `npm start` behind HTTPS. Vercel uses the root Next.js project. Font, OCR and portrait features can fetch external model or font files. Local image processing runs in the browser.
+### Optional accounts and collaboration
 
-## Contributing
+Use a dedicated Neon database with Neon Auth enabled. Run [the schema](db/schema.sql) as the database owner. Grant the app role usage on the enigma schema and select, insert, update and delete on its three tables. Keep auth tables separate. Enable Google and verified email with one-time codes in the auth settings and allow the exact origin of your deployment.
 
-Studio uses React, TypeScript, SVG, IndexedDB, Zod, Paper.js and Liveblocks. Classic uses Fabric.js. See [architecture](docs/ARCHITECTURE.md), [document format](docs/DOCUMENT_FORMAT.md), [benchmarks](docs/PERFORMANCE.md) and [testing](docs/TESTING.md). Include a regression test with editor fixes and distinguish local behavior from multiplayer verification.
+Set these server-only variables in `.env.local` or your hosting provider.
 
-MIT as declared by the original project. Dependencies retain their own licenses. Interface icons use Lucide (ISC). Paper.js and Tesseract.js are MIT and Apache-2.0 respectively. Portrait segmentation uses Google's MediaPipe Tasks Vision and the Selfie Segmenter model. Export uses jsPDF and JSZip. The insertable icon paths are original.
+| Variable | Value |
+| --- | --- |
+| DATABASE_URL | Connection string for the restricted app role |
+| NEON_AUTH_BASE_URL | Auth endpoint for the same database branch |
+| NEON_AUTH_COOKIE_SECRET | A strong random secret of at least 32 characters |
+
+Use HTTPS in production. Run `npm run build`, then `npm start`. Use separate credentials for development. The old public rooms are disconnected. Their data and keys are managed separately at the original provider.
+
+[Testing](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Native format](docs/DOCUMENT_FORMAT.md) · [Feature coverage](docs/FEATURE_MATRIX.md) · [Benchmarks](docs/PERFORMANCE.md)
+
+MIT as declared by the original project. Dependencies retain their own licenses. Interface icons use Lucide. Vector operations use Paper.js. OCR and segmentation use Tesseract.js and MediaPipe. Export uses jsPDF and JSZip.
