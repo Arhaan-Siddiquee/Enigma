@@ -259,3 +259,29 @@ test("record WebM motion from two keyframes", async ({ page: p }) => {
   }, bytes.toString("base64"));
   expect(decoded[1] - decoded[0]).toBeGreaterThan(50);
 });
+test("keep both shapes when another tab saves during a drag", async ({
+  page: p,
+  context,
+}) => {
+  const second = await context.newPage();
+  await ready(p);
+  await ready(second);
+  await p.keyboard.press("r");
+  await p.mouse.move(410, 230);
+  await p.mouse.down();
+  await p.mouse.move(540, 360, { steps: 4 });
+  await draw(second, "o", 690, 225, 805, 330);
+  await expect(p.locator('.board [data-name="Ellipse"]')).toHaveCount(1);
+  await p.mouse.up();
+  for (const tab of [p, second]) {
+    await expect(tab.locator(".layer")).toHaveCount(2);
+    await expect(tab.locator('.board [data-name="Rect"]')).toHaveCount(1);
+  }
+  await p.keyboard.press("Control+z");
+  await expect(second.locator(".layer")).toHaveCount(1);
+  await expect(second.locator('.board [data-name="Ellipse"]')).toHaveCount(1);
+  await p.keyboard.press("Control+Shift+z");
+  await expect(second.locator(".layer")).toHaveCount(2);
+  await second.reload();
+  await expect(second.locator(".layer")).toHaveCount(2);
+});

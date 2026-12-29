@@ -12,8 +12,8 @@ All 90 targets are tracked below. Status is conservative. No row has passed ever
 | 6 | Rulers and guides | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx) | — | Exercised | Unverified | Remove by dragging back to ruler |
 | 7 | Grid system | Partially implemented | [Scene.tsx](../studio/Scene.tsx), [Inspector.tsx](../studio/Inspector.tsx) | — | — | Unverified | First square grid drives snapping |
 | 8 | Pixel snapping | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx), [Inspector.tsx](../studio/Inspector.tsx) | — | — | Unverified | No separate high zoom toggle |
-| 9 | Canvas minimap | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx) | — | — | Local | Root bounds only |
-| 10 | Focus mode | Partially implemented | [Studio.tsx](../studio/Studio.tsx), [Canvas.tsx](../studio/Canvas.tsx) | — | — | Local | Fullscreen is a separate command |
+| 9 | Canvas minimap | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx) | — | Exercised | Local | Root bounds only |
+| 10 | Focus mode | Partially implemented | [Studio.tsx](../studio/Studio.tsx), [Canvas.tsx](../studio/Canvas.tsx) | — | Exercised | Local | Fullscreen is a separate command |
 | 11 | Frame tool | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx), [Inspector.tsx](../studio/Inspector.tsx) | — | Exercised | Unverified | Rotated drop targets use bounds |
 | 12 | Device presets | Partially implemented | [model.ts](../studio/model.ts), [Inspector.tsx](../studio/Inspector.tsx) | — | Exercised | Unverified | Use W and H for custom sizes |
 | 13 | Nested frames | Partially implemented | [model.ts](../studio/model.ts), [Canvas.tsx](../studio/Canvas.tsx) | Related | Exercised | Unverified | Capped at 64 levels, rotated reparenting may alter angle |

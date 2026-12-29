@@ -25,6 +25,7 @@ type Drag = {
   p: Point;
   keys: string[];
   node?: N;
+  draft?: N;
   source: Doc;
   points?: Point[];
   index?: number;
@@ -329,17 +330,19 @@ export function Canvas({
       const last = d.points[d.points.length - 1];
       if (Math.hypot(p.x - last.x, p.y - last.y) < 2 / z) return;
       d.points.push(p);
-      temp.nodes.push(vector(v, d.points));
+      d.draft = vector(v, d.points);
+      temp.nodes.push(d.draft);
     } else if (d.mode === "draw" && v) {
       const a = space(nodes, v.parent, b, true);
-      temp.nodes.push({
+      d.draft = {
         ...v,
         ...b,
         x: a.x,
         y: a.y,
         h: ev.shiftKey ? b.w : b.h,
         ...(v.kind === "line" ? { flipX: dx < 0, flipY: dy < 0 } : {}),
-      });
+      };
+      temp.nodes.push(d.draft);
     } else
       for (const c of temp.nodes)
         if (d.keys.includes(c.id) && !e.locked(c)) {
@@ -495,10 +498,25 @@ export function Canvas({
       return;
     }
     if (["pan", "pen"].includes(d.mode)) return;
-    if (doc === d.source) {
-      if (d.mode === "draw" && d.node) e.add([d.node]);
-      return;
+    // A new layer is independent of other edits made while the pointer was down.
+    // Append just this draft to the latest document, never the stale preview.
+    if (d.node) {
+      const layer = d.draft || (d.mode === "draw" ? d.node : undefined);
+      if (!layer) return;
+      const current = e.actual.current;
+      if (
+        !current.pages.some((v) => v.id === layer.page) ||
+        (layer.parent !== "root" &&
+          !current.nodes.some(
+            (v) => v.id === layer.parent && v.page === layer.page && !v.locked
+          ))
+      ) {
+        e.setDoc(current);
+        return e.notify("The destination changed. Draw in another frame.");
+      }
+      return e.add([layer]);
     }
+    if (doc === d.source) return;
     if (d.source !== e.actual.current) {
       e.setDoc(e.actual.current);
       return e.notify("Design changed remotely. Retry the drag.");
@@ -517,10 +535,6 @@ export function Canvas({
       }
     }
     e.commit(layout(temp));
-    if (d.node) {
-      select([d.node.id]);
-      e.setTool("move");
-    }
   }
   const b = n && world(nodes, n),
     field = editing && by.get(editing),
