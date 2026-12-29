@@ -285,3 +285,25 @@ test("keep both shapes when another tab saves during a drag", async ({
   await second.reload();
   await expect(second.locator(".layer")).toHaveCount(2);
 });
+test("tour works on a narrow screen with reduced motion", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.goto("/#studio");
+  for (const [name, label] of [
+    ["Responsive layouts", "Frame width"],
+    ["Motion & prototypes", "Playhead"],
+    ["Private reviews", "Viewing angle"],
+    ["Layers & paths", "Layer separation"],
+  ]) {
+    await p.getByRole("button", { name: new RegExp(name) }).click();
+    const slider = p.getByRole("slider", { name: new RegExp(label) });
+    await slider.focus();
+    await slider.press("End");
+    await expect(slider).toHaveValue("100");
+  }
+  expect(
+    await p.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(390);
+});

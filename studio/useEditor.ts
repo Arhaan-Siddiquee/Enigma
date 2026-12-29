@@ -25,8 +25,8 @@ import {
   Snapshot,
   read,
   write,
-  publicKey,
 } from "./storage";
+import type { Role } from "./cloud";
 import { clamp } from "./geometry";
 export type Tool =
   | N["kind"]
@@ -40,10 +40,14 @@ export type Camera = { x: number; y: number; z: number };
 export function useEditor() {
   const query = new URLSearchParams(location.search),
     param = query.get("doc") || "";
-  const id = /^(local|shared)-[\w-]{1,70}$/.test(param)
-    ? param
-    : "local-workspace";
-  const shared = id.startsWith("shared-");
+  const id =
+    /^(?:local-[\w-]{1,70}|cloud-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/i.test(
+      param
+    )
+      ? param
+      : "local-workspace";
+  const shared = id.startsWith("cloud-");
+  const [role, setRole] = useState<Role | null>(null);
   const [doc, setDoc] = useState(blank),
     actual = useRef(doc),
     [ready, setReady] = useState(false),
@@ -52,7 +56,15 @@ export function useEditor() {
   const [current, pageTo] = useState(query.get("page") || "first"),
     [ids, select] = useState<string[]>([]),
     [tool, setTool] = useState<Tool>("move"),
-    [panel, open] = useState(query.has("play") ? "Present" : ""),
+    [panel, open] = useState(
+      query.has("play")
+        ? "Present"
+        : query.has("account")
+          ? "Account"
+          : query.has("share")
+            ? "Share"
+            : ""
+    ),
     [tab, setTab] = useState("Design"),
     [left, setLeft] = useState("Layers"),
     [focus, setFocus] = useState(false);
@@ -126,20 +138,38 @@ export function useEditor() {
     setReady(true);
   }, []);
   useEffect(() => {
-    if (shared && !publicKey) {
-      setStatus("Shared rooms need a Liveblocks key");
-      return;
-    }
-    const link = connect(id, receive, setStatus, setPeers);
+    const link = connect(
+      id,
+      receive,
+      setStatus,
+      setPeers,
+      (next) => {
+        setRole(next);
+        if (!next || next === "viewer") {
+          past.current = [];
+          future.current = [];
+          select([]);
+          versions([]);
+          if (!next) {
+            actual.current = blank();
+            setDoc(actual.current);
+            setReady(false);
+            open("");
+          }
+        }
+      },
+      notify
+    );
     connection.current = link;
-    read<Snapshot[]>("history:" + id)
-      .then((s) => versions(s || []))
-      .catch(() => notify("Cannot access version history"));
+    if (!shared)
+      read<Snapshot[]>("history:" + id)
+        .then((s) => versions(s || []))
+        .catch(() => notify("Cannot access version history"));
     return () => link.close();
   }, [id, receive, shared]);
   useEffect(() => {
-    if (ready) remember({ id, name: doc.name });
-  }, [id, doc.name, ready]);
+    if (ready && !shared) remember({ id, name: doc.name });
+  }, [id, doc.name, ready, shared]);
   useEffect(() => {
     if (message) {
       const t = setTimeout(() => notify(""), 3000);
@@ -152,12 +182,13 @@ export function useEditor() {
       ...snapshots,
     ].slice(0, 30);
     versions(next);
-    write("history:" + id, next).catch(() =>
-      notify("Version could not be saved")
-    );
+    if (!shared)
+      write("history:" + id, next).catch(() =>
+        notify("Version could not be saved")
+      );
   };
   function commit(next: Doc, record = true) {
-    if (!ready) return;
+    if (!ready || (shared && role !== "owner" && role !== "editor")) return;
     const before = actual.current;
     try {
       const clean = parse(next),
@@ -166,10 +197,8 @@ export function useEditor() {
         setDoc(before);
         return;
       }
-      if (shared && changes.some((c) => (c.to?.length || 0) > 95000))
-        throw Error(
-          "Layer exceeds room limit. Use a local file or a smaller image."
-        );
+      if (shared && new Blob([JSON.stringify(clean)]).size > 3000000)
+        throw Error("Cloud files are limited to 3 MB. Reduce the image size.");
       if (record) {
         past.current = [...past.current.slice(-79), changes];
         future.current = [];
@@ -439,6 +468,7 @@ export function useEditor() {
     peers,
     id,
     shared,
+    role,
     connection,
     ready,
     page,

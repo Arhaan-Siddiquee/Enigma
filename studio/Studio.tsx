@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { Access, Viewer, AccountButton } from "./Access";
 import { Mark } from "@/components/Mark";
 import { useEditor, Editor, Tool } from "./useEditor";
 import { Canvas } from "./Canvas";
@@ -253,6 +254,7 @@ export default function Studio() {
     search("");
   }, [panel]);
   useEffect(() => {
+    if (e.shared && (e.role === "viewer" || !e.ready)) return;
     function key(ev: KeyboardEvent) {
       if (ev.defaultPrevented || ev.isComposing) return;
       if (ev.key === "Escape") {
@@ -370,6 +372,25 @@ export default function Studio() {
       </aside>
     );
   }
+  if (e.shared && !e.ready)
+    return (
+      <div className='studio gate'>
+        <div className='dialog'>
+          <h3>{e.status}</h3>
+          {e.status === "Access required" && (
+            <>
+              <p>
+                Sign in with the invited address and accept your invitation. If
+                you have none, ask the owner to add you.
+              </p>
+              <Access e={e} />
+            </>
+          )}
+          <a href='/editor'>Open local workspace</a>
+        </div>
+      </div>
+    );
+  if (e.shared && e.role === "viewer") return <Viewer e={e} />;
   return (
     <div
       className='studio'
@@ -451,6 +472,7 @@ export default function Studio() {
           {e.shared && (
             <span className='presence'>{1 + e.peers.length} online</span>
           )}
+          <AccountButton e={e} />
           <button title='Share' onClick={() => open("Share")}>
             <Share2 />
             <span>Share</span>

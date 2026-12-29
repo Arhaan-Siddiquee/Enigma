@@ -623,8 +623,8 @@ export function Canvas({
               y={marquee.y}
               width={marquee.w}
               height={marquee.h}
-              fill='#8777ff33'
-              stroke='#978aff'
+              fill='#ff733a33'
+              stroke='#ff733a'
               strokeWidth={1 / z}
             />
           )}
@@ -633,7 +633,7 @@ export function Canvas({
               <path
                 d={path(end ? [...pen, end] : pen)}
                 fill='none'
-                stroke='#8e7fff'
+                stroke='#ff733a'
                 strokeWidth={2 / z}
               />
               {pen.map((a, i) => (
@@ -650,7 +650,7 @@ export function Canvas({
                 y={r.y}
                 width={r.w}
                 height={r.h}
-                stroke='#9784ff'
+                stroke='#ff733a'
                 strokeWidth={1.4 / z}
                 fill='none'
                 pointerEvents='none'
@@ -658,7 +658,7 @@ export function Canvas({
             );
           })}
           {b && selected.length === 1 && !e.locked(n) && (
-            <g fill='white' stroke='#8c75ff' strokeWidth={1.5 / z}>
+            <g fill='white' stroke='#ff733a' strokeWidth={1.5 / z}>
               {[
                 [0, 0],
                 [1, 0],
@@ -706,14 +706,14 @@ export function Canvas({
                   cx={b.x + b.w + 9 / z}
                   cy={b.y + b.h / 2}
                   r={7 / z}
-                  fill='#958aff'
+                  fill='#ff733a'
                 />
               )}
               <text
                 x={b.x + b.w / 2}
                 y={b.y + b.h + 18 / z}
                 stroke='none'
-                fill='#998cff'
+                fill='#ff733a'
                 fontSize={11 / z}
                 textAnchor='middle'
               >
@@ -821,7 +821,7 @@ export function Canvas({
                       5 / z
                     }
                     fill='none'
-                    stroke='#9383ff'
+                    stroke='#ff733a'
                     strokeWidth={2 / z}
                     pointerEvents='none'
                   />
@@ -955,8 +955,8 @@ export function Canvas({
             y={view.y}
             width={view.w}
             height={view.h}
-            fill='#9384ff35'
-            stroke='#9584ff'
+            fill='#ff733a35'
+            stroke='#ff733a'
             strokeWidth={map.w / 100}
           />
         </svg>

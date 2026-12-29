@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 
 import { Brand, Launch, Mark, repository } from "./landing/Brand";
+import Showcase from "./landing/Showcase";
 import Hero from "./landing/Hero";
 import Playground from "./landing/Playground";
 import styles from "./landing/landing.module.css";
@@ -9,23 +10,23 @@ import styles from "./landing/landing.module.css";
 const features = [
   {
     art: "cursor",
-    title: "Live cursors",
-    text: "Watch teammates draw and move objects as you work on the same canvas.",
+    title: "Private collaboration",
+    text: "Invite editors by email, follow their cursors and share a read-only view.",
   },
   {
     art: "layers",
-    title: "Shapes & layers",
-    text: "Draw freehand, add text or images, then bring a layer forward or send it back.",
+    title: "Layouts & components",
+    text: "Nest frames, set auto layout, and reuse components with named variants.",
   },
   {
     art: "chat",
-    title: "Pinned comments",
-    text: "Drop a comment right where a detail needs attention. Reply in a thread.",
+    title: "Prototypes & motion",
+    text: "Wire screens together, preview transitions and animate layers on a timeline.",
   },
   {
     art: "arrow",
-    title: "PDF export",
-    text: "Save the whole canvas as a PDF to share a snapshot of your work.",
+    title: "Export & handoff",
+    text: "Inspect CSS, copy React snippets or export SVG, PDF, images and WebM.",
   },
 ];
 
@@ -48,8 +49,8 @@ export default function Home() {
             to shared design.
           </h2>
           <p>
-            Enigma is a free, open-source design editor. Open it in your browser
-            and share the editor link to work together.
+            Work locally without an account. Sign in when you want a private
+            cloud copy and choose who can open it.
           </p>
         </div>
         <div className={styles.cards}>
@@ -68,6 +69,7 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <Showcase />
       <section
         id='playground'
         className={styles.playground}
@@ -83,7 +85,8 @@ export default function Home() {
             bring it to the front.
           </p>
           <p>
-            This demo stays on your device. The editor opens a shared canvas.
+            This playground stays on your device. Open a fresh canvas to keep
+            designing.
           </p>
           <Launch />
         </div>

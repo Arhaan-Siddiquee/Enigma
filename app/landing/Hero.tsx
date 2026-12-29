@@ -15,9 +15,9 @@ import { Brand, Launch, repository, Wordmark } from "./Brand";
 import styles from "./landing.module.css";
 
 const slides = [
-  { art: "star", lines: ["A shared canvas for", "real-time design."] },
+  { art: "star", lines: ["Design in private.", "Create together."] },
   { art: "layers", lines: ["Build your design", "layer by layer."] },
-  { art: "cursor", lines: ["See every cursor.", "Create together."] },
+  { art: "cursor", lines: ["Invite your team.", "Control access."] },
 ];
 
 function Navigation() {
@@ -57,12 +57,16 @@ function Navigation() {
       >
         <a href='#overview'>Overview</a>
         <a href='#features'>Features</a>
+        <a href='#studio'>Studio</a>
         <a href='#playground'>Playground</a>
         <a href={repository} target='_blank' rel='noopener noreferrer'>
           GitHub <ArrowUpRight size={15} aria-hidden='true' />
         </a>
       </nav>
-      <Launch compact />
+      <div className={styles.actions}>
+        <a href='/editor?account=1'>Sign in</a>
+        <Launch compact />
+      </div>
     </header>
   );
 }
@@ -99,6 +103,20 @@ export default function Hero() {
       node.dataset.paused = String(!entry.isIntersecting);
     });
     observer.observe(node);
+    let frame = 0;
+    function paint() {
+      frame = 0;
+      const y = reduced.matches
+        ? 0
+        : Math.min(window.scrollY, node.offsetHeight);
+      node.style.setProperty("--depth", y + "px");
+    }
+    function scroll() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+    paint();
+    window.addEventListener("scroll", scroll, { passive: true });
+    reduced.addEventListener("change", paint);
 
     function move(event: PointerEvent) {
       if (event.pointerType !== "mouse" || reduced.matches) return;
@@ -122,6 +140,9 @@ export default function Hero() {
     node.addEventListener("pointerleave", reset);
     return () => {
       observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scroll);
+      reduced.removeEventListener("change", paint);
       node.removeEventListener("pointermove", move);
       node.removeEventListener("pointerleave", reset);
     };

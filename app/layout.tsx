@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata = {
   title: "Enigma — Collaborative design editor",
   description:
-    "Draw, arrange layers and leave comments together on a shared canvas. Enigma is a free, open-source design editor for the browser.",
+    "Design interfaces, prototype flows and animate layers in the browser. Work locally or invite collaborators to a private file.",
 };
 
 const workSans = Work_Sans({
@@ -16,9 +16,7 @@ const workSans = Work_Sans({
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
   <html lang='en'>
-    <body
-      className={`${workSans.className} ${workSans.variable} bg-primary-grey-200`}
-    >
+    <body className={`${workSans.className} ${workSans.variable}`}>
       {children}
     </body>
   </html>

@@ -1,3 +1,4 @@
+import { Access } from "./Access";
 import { useState, useRef } from "react";
 import { X } from "lucide-react";
 import { Editor } from "./useEditor";
@@ -5,9 +6,6 @@ import { Doc, uid, N } from "./model";
 import { batch, download, output, source } from "./output";
 import {
   address,
-  enterStudio,
-  records,
-  publicKey,
   read,
   write,
   newLocal,
@@ -27,22 +25,15 @@ export function Panels({ e }: { e: Editor }) {
     [scope, S] = useState(n ? "Selection" : "Page"),
     [scale, Z] = useState(1),
     [busy, B] = useState(false);
-  const [files, R] = useState(recent),
+  const [files, R] = useState(() =>
+      recent().filter((item) => item.id.startsWith("local-"))
+    ),
     [snap, V] = useState<Snapshot>(),
     [keys, K] = useState<string[]>([]);
   const [proposed, P] = useState(""),
     file = useRef<FileSystemFileHandle>(),
     [original, O] = useState("");
   const close = () => open("");
-  const link = location.origin + address(id) + "&page=" + e.page.id;
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      e.notify("Copied");
-    } catch {
-      prompt("Copy link", text);
-    }
-  };
   const changes = snap ? conflicts(snap.base || doc, snap.doc, doc) : [];
   async function run(fn: () => Promise<void>) {
     B(true);
@@ -52,41 +43,6 @@ export function Panels({ e }: { e: Editor }) {
       e.notify(String(err).slice(0, 150));
     } finally {
       B(false);
-    }
-  }
-  async function share() {
-    if (
-      !confirm(
-        "Publish a separate public, editable copy? Anyone with access can edit this room."
-      )
-    )
-      return;
-    const key = "shared-" + uid();
-    if (doc.nodes.some((v) => JSON.stringify(v).length > 90000))
-      return e.notify("An image or path is too large for sharing");
-    const { room, leave } = enterStudio(key);
-    try {
-      const { root } = await room.getStorage();
-
-      room.batch(() => {
-        for (const [k, v] of records(doc)) root.set("v2_" + k, v);
-      });
-      if (room.getStorageStatus() !== "synchronized")
-        await new Promise<void>((ok, fail) => {
-          const timeout = setTimeout(
-            () => fail(Error("Sync timed out")),
-            20000
-          );
-          room.subscribe("storage-status", (status) => {
-            if (status === "synchronized") {
-              clearTimeout(timeout);
-              ok();
-            }
-          });
-        });
-      location.assign(address(key));
-    } finally {
-      leave();
     }
   }
   if (panel === "Present") return <Present e={e} />;
@@ -113,12 +69,7 @@ export function Panels({ e }: { e: Editor }) {
             >
               Duplicate locally
             </button>
-            {publicKey && (
-              <>
-                <a href={address("shared-" + uid())}>New public room</a>
-                <a href='/editor?classic=1'>Classic shared canvas</a>
-              </>
-            )}
+            <button onClick={() => open("Account")}>Files & invitations</button>
             <button
               onClick={() =>
                 choose(".enigma,.json,image/*", (f) => load(e, f), e.notify)
@@ -146,14 +97,16 @@ export function Panels({ e }: { e: Editor }) {
                   <a className='grow' href={address(item.id)}>
                     {item.name}
                   </a>
-                  <small>
-                    {item.id.startsWith("shared") ? "Public" : "Local"}
-                  </small>
+                  <small>Local</small>
                   {item.id !== id && (
                     <button
                       onClick={() => {
                         remember({ ...item, deleted: !item.deleted });
-                        R(recent());
+                        R(
+                          recent().filter((item) =>
+                            item.id.startsWith("local-")
+                          )
+                        );
                       }}
                     >
                       {item.deleted ? "Restore" : "Archive"}
@@ -164,46 +117,8 @@ export function Panels({ e }: { e: Editor }) {
             </section>
           </>
         )}
-        {panel === "Share" && (
-          <>
-            {shared ? (
-              <>
-                <p>
-                  Public editing is enabled. Presentation links also grant
-                  access to the editor.
-                </p>
-                <button onClick={() => copy(link)}>Copy edit link</button>
-                <button onClick={() => copy(link + "&play=" + (n?.id || ""))}>
-                  Copy prototype link
-                </button>
-                <button onClick={() => open("Chat")}>Cursor chat</button>
-                <button onClick={() => open("Reactions")}>React</button>
-              </>
-            ) : (
-              <>
-                <p>
-                  This file stays in this browser. Share a copy by exporting its
-                  native file.
-                </p>
-                <button
-                  onClick={() =>
-                    download(
-                      new Blob([JSON.stringify(doc)]),
-                      doc.name + ".enigma"
-                    )
-                  }
-                >
-                  Download file
-                </button>
-                {publicKey && (
-                  <button disabled={busy} onClick={() => run(share)}>
-                    Create public editable copy
-                  </button>
-                )}
-              </>
-            )}
-            {publicKey && <a href='/editor?classic=1'>Classic shared canvas</a>}
-          </>
+        {(panel === "Share" || panel === "Account") && (
+          <Access e={e} share={panel === "Share"} />
         )}
         {panel === "Reactions" &&
           ["❤️", "🔥", "🙌", "👍", "👋", "🎉"].map((message) => (
@@ -321,8 +236,10 @@ export function Panels({ e }: { e: Editor }) {
         {panel === "History" && (
           <>
             <p>
-              Snapshots are kept on this device. Restoring changes the current
-              document for every connected editor.
+              {shared
+                ? "Cloud checkpoints last for this session."
+                : "Snapshots are kept on this device."}{" "}
+              Restoring changes the current document for every connected editor.
             </p>
             <button
               onClick={() => {
@@ -332,50 +249,54 @@ export function Panels({ e }: { e: Editor }) {
             >
               Save checkpoint
             </button>
-            <button
-              onClick={() =>
-                run(async () => {
-                  const name = prompt("New branch name");
-                  if (!name) return;
-                  const key = "local-" + uid();
-                  await write(key, { ...doc, name });
-                  await write("origin:" + key, { id, doc });
-                  e.checkpoint("Branch · " + name);
-                  location.assign(address(key));
-                })
-              }
-            >
-              Branch locally
-            </button>
-            <button
-              onClick={() =>
-                run(async () => {
-                  const origin = await read<{ id: string; doc: Doc }>(
-                    "origin:" + id
-                  );
-                  if (!origin)
-                    throw Error("Open a local branch to send changes");
-                  const snapshots =
-                    (await read<Snapshot[]>("history:" + origin.id)) || [];
-                  await write(
-                    "history:" + origin.id,
-                    [
-                      {
-                        doc,
-                        base: origin.doc,
-                        branch: true,
-                        time: Date.now(),
-                        label: "Merge " + doc.name,
-                      },
-                      ...snapshots,
-                    ].slice(0, 30)
-                  );
-                  location.assign(address(origin.id));
-                })
-              }
-            >
-              Send branch to parent
-            </button>
+            {!shared && (
+              <>
+                <button
+                  onClick={() =>
+                    run(async () => {
+                      const name = prompt("New branch name");
+                      if (!name) return;
+                      const key = "local-" + uid();
+                      await write(key, { ...doc, name });
+                      await write("origin:" + key, { id, doc });
+                      e.checkpoint("Branch · " + name);
+                      location.assign(address(key));
+                    })
+                  }
+                >
+                  Branch locally
+                </button>
+                <button
+                  onClick={() =>
+                    run(async () => {
+                      const origin = await read<{ id: string; doc: Doc }>(
+                        "origin:" + id
+                      );
+                      if (!origin)
+                        throw Error("Open a local branch to send changes");
+                      const snapshots =
+                        (await read<Snapshot[]>("history:" + origin.id)) || [];
+                      await write(
+                        "history:" + origin.id,
+                        [
+                          {
+                            doc,
+                            base: origin.doc,
+                            branch: true,
+                            time: Date.now(),
+                            label: "Merge " + doc.name,
+                          },
+                          ...snapshots,
+                        ].slice(0, 30)
+                      );
+                      location.assign(address(origin.id));
+                    })
+                  }
+                >
+                  Send branch to parent
+                </button>
+              </>
+            )}
             {e.snapshots.map((s, i) => (
               <button
                 className='spread'

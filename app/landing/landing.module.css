@@ -462,3 +462,19 @@
   .page *, .page *::before { animation: none !important; transition: none !important; }
   .hero .sculpture, .hero .leftCursor, .hero .rightCursor { --x: 0; --y: 0; }
 }
+.actions{display:flex;align-items:center;gap:clamp(12px,1.6vw,26px)}
+.actions>a:first-child:hover{color:var(--orange)}
+@media(max-width:1024px){.header nav{gap:18px;font-size:13px;left:46%}}
+@media(max-width:800px){.actions{margin-left:auto}.header nav{left:50%}}
+@media(max-width:430px){.actions{gap:10px;font-size:12px}.menu{margin-left:4px}.open{padding:0 9px}}
+@media(max-width:345px){.actions .open{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .title{translate:0 calc(var(--depth,0px)*.32)}
+ .sculpture{translate:0 calc(var(--depth,0px)*.14)}
+ .leftCursor{translate:0 calc(var(--depth,0px)*-.14)}
+ .rightCursor{translate:0 calc(var(--depth,0px)*.22)}
+ .glass{translate:0 calc(var(--depth,0px)*-.055)}
+ .cards{perspective:1150px}
+ .card{transition:transform .5s var(--ease),translate .5s var(--ease),border-color .4s}
+ .card:hover{transform:rotateY(-5deg) rotateX(4deg);box-shadow:0 24px 50px #0005}
+}

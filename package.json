@@ -6,23 +6,13 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint app components lib studio hooks tests --ext .ts,.tsx",
+    "lint": "eslint app components lib studio tests proxy.ts --ext .ts,.tsx",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "@liveblocks/client": "^1.9.7",
-    "@liveblocks/react": "^1.9.7",
-    "@liveblocks/react-comments": "^1.9.7",
     "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
-    "@radix-ui/react-context-menu": "^2.1.5",
-    "@radix-ui/react-dropdown-menu": "^2.0.6",
-    "@radix-ui/react-label": "^2.0.2",
-    "@radix-ui/react-select": "^2.0.0",
-    "@radix-ui/react-slot": "^1.0.2",
-    "@radix-ui/react-tooltip": "^1.0.7",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.1.0",
-    "fabric": "^5.3.0",
+    "@neon/auth": "^0.10.0",
+    "@neondatabase/serverless": "^1.2.2",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
     "lucide-react": "^0.316.0",
@@ -30,15 +20,12 @@
     "paper": "^0.12.18",
     "react": "^18",
     "react-dom": "^18",
-    "tailwind-merge": "^2.2.1",
-    "tailwindcss-animate": "^1.0.7",
     "tesseract.js": "^6.0.1",
-    "uuid": "^11.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@playwright/test": "^1.66.1",
-    "@types/fabric": "^5.3.6",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
@@ -54,7 +41,6 @@
     "typescript": "^5"
   },
   "overrides": {
-    "postcss": "$postcss",
-    "canvas": "^3.2.0"
+    "postcss": "$postcss"
   }
 }
