@@ -1,58 +1,47 @@
-# Enigma - Open Source Editor
+# Enigma
 
-https://github.com/user-attachments/assets/818f4e79-425a-441d-8fc8-b6341b83c1be
-## 📺 Demo Video
+[Open the editor](https://test-enigma-nine.vercel.app/editor) · [Classic shared canvas](https://test-enigma-nine.vercel.app/editor?classic=1) · [Feature matrix](docs/FEATURE_MATRIX.md)
 
-If the video is buffering, click below image to watch on YouTube
-##
-[![Watch the demo](https://github.com/user-attachments/assets/742970bc-06d7-47da-abad-db87c81766ae)](https://youtu.be/72QcvtMi8KY)
+Enigma is a browser design editor. Start with a phone or desktop frame, draw inside it, and connect frames in **Prototype**. Use **Present** to try the flow. The screenshot shows a pair of editable screens built from text, shapes and gradients.
 
+![Two mobile layouts in Enigma Studio](docs/editor.jpg)
 
-##
-Enigma is a free, open-source design and prototyping tool that enables real-time collaboration, built using **TypeScript, Tailwind CSS, Fabric.js, and Canvas API**. It provides a seamless experience for designers and developers to create, edit, and share designs effortlessly.
+## Saving and sharing
 
-## 🚀 Features
+The default workspace saves to IndexedDB in the current browser. The menu opens recent documents, imports and local copies. Use **Export → enigma** for a portable backup before clearing browser data. The history panel stores checkpoints on this device.
 
-- **Real-time Collaboration** – Work with multiple users simultaneously.
-- **Canvas-Based Design** – Powered by Fabric.js for a smooth editing experience.
-- **Custom Shapes & Elements** – Draw, edit, and manipulate elements easily.
-- **Layer Management** – Organize and control design elements efficiently.
-- **Intuitive UI** – Built with Tailwind CSS for a clean and responsive design.
-- **Performance Optimized** – TypeScript ensures type safety and scalability.
+With Liveblocks configured, the Share panel can publish a separate, publicly editable copy. Anyone with the link can change that copy, including people who open a presentation link. Keep confidential work local. **Classic shared canvas** opens the existing Fabric drawing and its original comment threads, reactions and presence.
 
-## 🛠️ Tech Stack
+## Tools
 
-- **Frontend:** TypeScript, Tailwind CSS
-- **Canvas Rendering:** Fabric.js, HTML5 Canvas API
-- **Backend (if applicable):** LiveBlocks
+| Keys | Action |
+| --- | --- |
+| V, H, Space + drag | Select or pan |
+| F, R, O, L | Frame, rectangle, ellipse, line |
+| P, Shift + P, T | Pen, pencil, text |
+| Shift + A | Create a layout or arrange a frame |
+| Ctrl / ⌘ + K | Search commands |
+| Shift + 1, 2, 0 | Fit page, fit selection, actual size |
+| Tab | Hide or restore panels |
+| Ctrl / ⌘ + Z, Shift + Z | Undo, redo |
 
-## 📦 Installation
+Select several shapes for boolean operations. Use the inspector for constraints, effects, text, components, variables and generated CSS. Export a page or selection as PNG, JPEG, WebP, SVG or raster PDF. Batch exports use ZIP. Backdrop blur is preview-only and fonts can differ between devices. Code output is a starting point.
 
-Clone the repository and install dependencies:
+## Run or host
+
+Use Node 22 or 24 with npm from the repository root.
 
 ```sh
-git clone https://github.com/Arhaan-Siddiquee/Enigma.git
-cd Enigma
 npm ci
-```
-
-## Landing page and editor
-
-Run the Next.js app from the repository root. Both routes use the same deployment.
-
-- [Home](https://test-enigma-nine.vercel.app/) includes the interactive landing page. Its playground runs locally and never writes to the shared canvas.
-- [Editor](https://test-enigma-nine.vercel.app/editor) opens the existing Liveblocks room, `fig-room`. Share this URL for direct access. Everyone in that room can see and change the same design.
-
-To run the editor locally, create `.env.local` at the repository root and set `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` to a **public** key from a development Liveblocks project. The landing page works without a key. In Vercel, set the same variable name for each applicable environment before building. Use separate development and production projects to keep test edits isolated.
-
-## 🚀 Running the Project
-
-Start the development server:
-
-```sh
 npm run dev
 ```
 
-## 📄 License
+Open [localhost](http://localhost:3000/editor). Local documents work without credentials. To enable collaboration, set `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` to a Liveblocks **public** project key in `.env.local` before building. Keep development rooms separate from production. Never put a secret key in that variable.
 
-This project is licensed under the MIT License.
+For a self-hosted deployment, run `npm run build` and `npm start` behind HTTPS. Vercel uses the root Next.js project. Font, OCR and portrait features can fetch external model or font files. Local image processing runs in the browser.
+
+## Contributing
+
+Studio uses React, TypeScript, SVG, IndexedDB, Zod, Paper.js and Liveblocks. Classic uses Fabric.js. See [architecture](docs/ARCHITECTURE.md), [document format](docs/DOCUMENT_FORMAT.md), [benchmarks](docs/PERFORMANCE.md) and [testing](docs/TESTING.md). Include a regression test with editor fixes and distinguish local behavior from multiplayer verification.
+
+MIT as declared by the original project. Dependencies retain their own licenses. Interface icons use Lucide (ISC). Paper.js and Tesseract.js are MIT and Apache-2.0 respectively. Portrait segmentation uses Google's MediaPipe Tasks Vision and the Selfie Segmenter model. Export uses jsPDF and JSZip. The insertable icon paths are original.
