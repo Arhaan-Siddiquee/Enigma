@@ -20,7 +20,7 @@ export function lines(n: N) {
     fs = n.fontSize || 24;
   const ctx =
     typeof document !== "undefined"
-      ? document.createElement("canvas").getContext("2")
+      ? document.createElement("canvas").getContext("2d")
       : null;
   if (ctx)
     ctx.font =
@@ -117,7 +117,7 @@ export function layout(d: Doc, before?: Doc) {
     old = new Map(before?.nodes.map((n) => [n.id, n]));
   function apply(n: N) {
     const main = by.get(n.instance || "");
-    if (main?.main)
+    if (main && !main.instance)
       for (const [k, v] of Object.entries(main))
         if (
           ![

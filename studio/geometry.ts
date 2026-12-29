@@ -188,7 +188,7 @@ export function texture(n: N, gradient = false) {
   const canvas = document.createElement("canvas"),
     size = 128;
   canvas.width = canvas.height = size;
-  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D!,
+  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D,
     data = ctx.createImageData(size, size);
   let seed = n.seed ?? 1;
   const rand = () =>
