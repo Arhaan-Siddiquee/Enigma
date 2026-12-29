@@ -25,7 +25,11 @@ With Liveblocks configured, the Share panel can publish a separate, publicly edi
 | Tab | Hide or restore panels |
 | Ctrl / ⌘ + Z, Shift + Z | Undo, redo |
 
-Select several shapes for boolean operations. Use the inspector for constraints, effects, text, components, variables and generated CSS. Export a page or selection as PNG, JPEG, WebP, SVG or raster PDF. Batch exports use ZIP. Backdrop blur is preview-only and fonts can differ between devices. Code output is a starting point.
+Select two overlapping shapes and choose **Build regions** to keep individual pieces. Select several shapes for boolean operations. Give main components the same **Component set** name and different **Variant** names to switch between them on an instance.
+
+In **Motion timeline**, add a keyframe, edit the layer on the canvas, then add another keyframe at a later time. **Export WebM** records the animation in real time in supported browsers. Keep the tab in front until the download starts.
+
+Use the inspector for constraints, effects, text, components, variables and generated CSS. Export a page or selection as PNG, JPEG, WebP, SVG or raster PDF. Batch exports use ZIP. Backdrop blur is preview-only and fonts can differ between devices. Code output is a starting point.
 
 ## Run or host
 

@@ -4,55 +4,8 @@ import { layout } from "./layout";
 import { Editor } from "./useEditor";
 import { Scene } from "./Scene";
 import { Num } from "./Controls";
-export function spring(
-  t: number,
-  mass = 1,
-  stiffness = 140,
-  damping = 15,
-  velocity = 0
-) {
-  const w = Math.sqrt(stiffness / mass),
-    a = damping / (2 * mass),
-    s = Math.sqrt(Math.abs(w * w - a * a));
-  if (s < 0.0001) return 1 - Math.exp(-a * t) * (1 + (a - velocity) * t);
-  return (
-    1 -
-    (a < w
-      ? Math.exp(-a * t) *
-        (Math.cos(s * t) + ((a - velocity) * Math.sin(s * t)) / s)
-      : ((1 + (a - velocity) / s) * Math.exp((-a + s) * t) +
-          (1 - (a - velocity) / s) * Math.exp((-a - s) * t)) /
-        2)
-  );
-}
-function interpolate(a: N, b: N, t: number) {
-  const next = { ...b };
-  for (const k of ["x", "y", "w", "h", "angle", "opacity", "r"] as const)
-    next[k] = a[k] + (b[k] - a[k]) * t;
-  next.fill =
-    "#" +
-    [1, 3, 5]
-      .map((i) => {
-        const x = parseInt(a.fill.slice(i, i + 2), 16),
-          y = parseInt(b.fill.slice(i, i + 2), 16);
-        return Math.min(255, Math.max(0, Math.round(x + (y - x) * t)))
-          .toString(16)
-          .padStart(2, "0");
-      })
-      .join("");
-  return next;
-}
-export function at(n: N, time: number) {
-  const k = n.keys || [],
-    a = [...k].reverse().find((v) => v.time <= time) || k[0],
-    b = k.find((v) => v.time > time) || a;
-  if (!a) return n;
-  return interpolate(
-    { ...n, ...a },
-    { ...n, ...b },
-    a === b ? 1 : Math.max(0, (time - a.time) / (b.time - a.time))
-  );
-}
+import { spring, at, interpolate } from "./animation";
+import { recordMotion, download } from "./output";
 function normalized(ns: N[], v: N) {
   return ns.map((n) =>
     n.id === v.id ? { ...n, x: 0, y: 0, angle: 0, parent: "root" } : n
@@ -152,6 +105,32 @@ export function Present({ e }: { e: Editor }) {
   }, [view, e.nodes]);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const press = useRef([0, 0]);
+  const [states, updateStates] = useState<Record<string, string>>({});
+  function stateOf(c: N) {
+    if (!c.instance || !c.componentSet || !states[c.id]) return c;
+    const variant = e.doc.nodes.find(
+      (a) =>
+        a.main &&
+        a.componentSet === c.componentSet &&
+        a.variant?.toLowerCase() === states[c.id]
+    );
+    if (!variant) return c;
+    const next = { ...c };
+    for (const key of [
+      "fill",
+      "alpha",
+      "stroke",
+      "sw",
+      "r",
+      "opacity",
+      "shadows",
+      "fills",
+      "text",
+    ] as const)
+      if (!c.overrides?.includes(key))
+        Object.assign(next, { [key]: variant[key] });
+    return next;
+  }
   function display(v: N) {
     const scale = Math.min(
         (innerWidth - 32) / v.w,
@@ -169,20 +148,31 @@ export function Present({ e }: { e: Editor }) {
           ? Math.max(v.h, size.y + size.h)
           : v.h;
     const old = previous ? family(e.nodes, [previous.id]) : new Set();
-    const data = normalized(e.nodes, v).map((c) => {
-      if (c.id === v.id) return { ...c, clip: false };
-      if (action?.transition === "smart" && t < 1) {
-        const src = e.nodes.find(
-          (a) => old.has(a.id) && a.name === c.name && a.kind === c.kind
-        );
-        if (src) return interpolate(src, c, t);
-      }
-      return c;
-    });
+    const data = normalized(e.nodes, v)
+      .map(stateOf)
+      .map((c) => {
+        if (c.id === v.id) return { ...c, clip: false };
+        if (action?.transition === "smart" && t < 1) {
+          const src = e.nodes.find(
+            (a) => old.has(a.id) && a.name === c.name && a.kind === c.kind
+          );
+          if (src) return interpolate(src, c, t);
+        }
+        return c;
+      });
     const fire = (ev: React.MouseEvent, type: string) => {
       let target = (ev.target as Element).closest("[data-node]");
       while (target) {
         const c = e.by.get(target.getAttribute("data-node")!);
+        if (c?.instance && c.componentSet) {
+          if (c.variant?.toLowerCase() === "disabled") return;
+          if (["press", "release", "enter", "leave"].includes(type))
+            updateStates((old) => ({
+              ...old,
+              [c.id]:
+                type === "leave" ? "" : type === "press" ? "active" : "hover",
+            }));
+        }
         if (c && (c.trigger || "click") === type && (c.target || c.action)) {
           ev.stopPropagation();
           activate(c);
@@ -217,6 +207,7 @@ export function Present({ e }: { e: Editor }) {
           fire(ev, "press");
         }}
         onPointerUp={(ev) => {
+          fire(ev, "release");
           if (
             Math.hypot(
               ev.clientX - press.current[0],
@@ -283,6 +274,7 @@ export function Preview({ e }: { e: Editor }) {
     [duration, D] = useState(2500),
     [time, T] = useState(0),
     [play, P] = useState(false),
+    [recording, setRecording] = useState(false),
     [loop, L] = useState(true),
     [mass, M] = useState(1),
     [stiffness, S] = useState(140),
@@ -421,6 +413,24 @@ export function Preview({ e }: { e: Editor }) {
           }
         >
           Add keyframe
+        </button>
+        <button
+          disabled={recording}
+          onClick={async () => {
+            setRecording(true);
+            try {
+              download(
+                await recordMotion(e.nodes, source, duration),
+                source.name + ".webm"
+              );
+            } catch (err) {
+              e.notify(String(err));
+            } finally {
+              setRecording(false);
+            }
+          }}
+        >
+          {recording ? "Recording…" : "Export WebM"}
         </button>
         <button onClick={() => H(!physics)}>Spring preview</button>
       </div>

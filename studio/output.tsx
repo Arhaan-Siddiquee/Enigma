@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { N, Doc, family, bounds, world, children } from "./model";
+import { at } from "./animation";
 import { Scene } from "./Scene";
 export function download(file: Blob, name: string) {
   const link = document.createElement("a");
@@ -19,6 +20,7 @@ export function render(nodes: N[], ids: string[], scale = 1) {
     nodes,
     list.map((v) => v.id)
   );
+  const group = new Set(set);
   for (const v of list) {
     let p = v.parent;
     while (p !== "root") {
@@ -26,10 +28,6 @@ export function render(nodes: N[], ids: string[], scale = 1) {
       p = nodes.find((c) => c.id === p)?.parent || "root";
     }
   }
-  const group = family(
-    nodes,
-    list.map((v) => v.id)
-  );
   const data = nodes
     .filter((v) => set.has(v.id))
     .map((n) =>
@@ -228,4 +226,59 @@ export function source(d: Doc, id: string, fmt: string) {
   return react
     ? "export default function Design() {\n  return (\n" + code + "\n  )\n}"
     : code;
+}
+
+export async function recordMotion(nodes: N[], source: N, duration: number) {
+  const mimeType = "video/webm";
+  if (!window.MediaRecorder?.isTypeSupported(mimeType))
+    throw Error("WebM recording is unavailable in this browser");
+  const ids = family(nodes, [source.id]);
+  const list = nodes.filter((n) => ids.has(n.id));
+  const box = bounds([source, ...(source.keys || [])]);
+  const scale = Math.min(1, 1920 / Math.max(box.w, box.h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(2, Math.ceil((box.w * scale) / 2) * 2);
+  canvas.height = Math.max(2, Math.ceil((box.h * scale) / 2) * 2);
+  const ctx = canvas.getContext("2d")!;
+  const stream = canvas.captureStream(24);
+  try {
+    const recorder = new MediaRecorder(stream, { mimeType });
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (ev) => {
+      if (ev.data.size) chunks.push(ev.data);
+    };
+    const stopped = new Promise<void>((resolve) => {
+      recorder.onstop = () => resolve();
+    });
+    let failed = false;
+    recorder.onerror = () => {
+      failed = true;
+    };
+    const draw = async (time: number) => {
+      const root = { ...at(source, time), parent: "root" };
+      const data = list.map((n) => (n.id === root.id ? root : at(n, time)));
+      const frame = await raster(data, [root.id], scale);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(frame, (root.x - box.x) * scale, (root.y - box.y) * scale);
+    };
+    await draw(0);
+    recorder.start();
+    try {
+      const start = performance.now();
+      let ms = 0;
+      while (ms < duration && !failed) {
+        await new Promise((r) => setTimeout(r, 1000 / 24));
+        ms = Math.min(performance.now() - start, duration);
+        await draw(ms);
+      }
+      await new Promise((r) => setTimeout(r, 1000 / 24));
+    } finally {
+      if (recorder.state !== "inactive") recorder.stop();
+      await stopped;
+    }
+    if (failed || !chunks.length) throw Error("Video encoding failed");
+    return new Blob(chunks, { type: mimeType });
+  } finally {
+    stream.getTracks().forEach((t) => t.stop());
+  }
 }

@@ -189,6 +189,7 @@ const node = z.object({
   gray: num.optional(),
   exposure: num.optional(),
   main: z.boolean().optional(),
+  componentSet: name.optional(),
   variant: name.optional(),
   instance: id.optional(),
   overrides: z.array(name).max(100).optional(),

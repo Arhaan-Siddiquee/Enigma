@@ -1,6 +1,6 @@
 # Feature matrix
 
-All 90 targets are tracked below. Status is conservative. No row has passed every acceptance condition. 88 include some implementation and two have no distinct working tool. A related unit check or browser exercise covers only part of a row. See [verification](TESTING.md) for exact assertions. A dash means no targeted evidence. Local means the view or output is user-specific.
+All 90 targets are tracked below. Status is conservative. No row has passed every acceptance condition. Each has at least a partial implementation. A related unit check or browser exercise covers only part of a row. See [verification](TESTING.md) for exact assertions. A dash means no targeted evidence. Local means the view or output is user-specific.
 
 | ID | Feature | Status | Source | Unit | Browser | Multiplayer | Remaining limitation |
 |---:|---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@ All 90 targets are tracked below. Status is conservative. No row has passed ever
 | 22 | Bézier curves | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx), [geometry.ts](../studio/geometry.ts) | Related | — | Unverified | Handles only on point paths |
 | 23 | Node editing | Partially implemented | [Canvas.tsx](../studio/Canvas.tsx), [Inspector.tsx](../studio/Inspector.tsx) | — | — | Unverified | No multiselect, split or join |
 | 24 | Boolean operations | Partially implemented | [geometry.ts](../studio/geometry.ts), [Inspector.tsx](../studio/Inspector.tsx) | — | Exercised | Unverified | Flattened paths, union tested |
-| 25 | Shape builder | Not started | [geometry.ts](../studio/geometry.ts) | — | — | Unverified | No interactive region picker |
+| 25 | Shape builder | Partially implemented | [Inspector.tsx](../studio/Inspector.tsx) | — | Exercised | Unverified | Two closed sibling shapes only, flattened result |
 | 26 | Advanced shapes | Partially implemented | [geometry.ts](../studio/geometry.ts), [Inspector.tsx](../studio/Inspector.tsx) | Related | — | Unverified | No rounded polygons |
 | 27 | Independent corner radius | Partially implemented | [geometry.ts](../studio/geometry.ts), [Canvas.tsx](../studio/Canvas.tsx) | — | — | Unverified | Shared handle and numeric corner edits |
 | 28 | Corner smoothing | Partially implemented | [geometry.ts](../studio/geometry.ts) | — | — | Unverified | Cubic approximation |
@@ -66,7 +66,7 @@ All 90 targets are tracked below. Status is conservative. No row has passed ever
 | 60 | Eyedropper | Partially implemented | [Studio.tsx](../studio/Studio.tsx), [Canvas.tsx](../studio/Canvas.tsx) | — | — | Local | Fallback reads base fill only |
 | 61 | Reusable components | Partially implemented | [useEditor.ts](../studio/useEditor.ts), [layout.ts](../studio/layout.ts) | — | Exercised | Unverified | Structural changes do not regenerate instance trees |
 | 62 | Component instances | Partially implemented | [layout.ts](../studio/layout.ts), [useEditor.ts](../studio/useEditor.ts) | — | Exercised | Unverified | Swap works best on single layers |
-| 63 | Component variants | Not started | [Inspector.tsx](../studio/Inspector.tsx) | — | — | Unverified | Variant label only, no state machine |
+| 63 | Component variants | Partially implemented | [Inspector.tsx](../studio/Inspector.tsx) | — | Exercised | Unverified | Named set and instance swap, limited hover and press styling, no nested swaps |
 | 64 | Instance overrides | Partially implemented | [layout.ts](../studio/layout.ts), [useEditor.ts](../studio/useEditor.ts) | Related | Exercised | Unverified | Color override tested, no structural overrides |
 | 65 | Design variables | Partially implemented | [layout.ts](../studio/layout.ts), [Layers.tsx](../studio/Layers.tsx) | Related | — | Unverified | One binding per node |
 | 66 | Theme modes | Partially implemented | [Layers.tsx](../studio/Layers.tsx), [layout.ts](../studio/layout.ts) | — | — | Unverified | Two document modes only |
@@ -86,7 +86,7 @@ All 90 targets are tracked below. Status is conservative. No row has passed ever
 | 80 | Version history | Partially implemented | [storage.ts](../studio/storage.ts), [Panels.tsx](../studio/Panels.tsx) | — | Exercised | Unverified | 30 device-local entries, no remote version store |
 | 81 | Liquid glass designer | Partially implemented | [Scene.tsx](../studio/Scene.tsx) | — | — | Unverified | Tint and backdrop preview only, no optical refraction |
 | 82 | 3D perspective editor | Partially implemented | [Preview.tsx](../studio/Preview.tsx) | — | — | Local | CSS preview only, no high resolution export |
-| 83 | Motion timeline | Partially implemented | [Preview.tsx](../studio/Preview.tsx) | Related | — | Unverified | Basic per-node keyframes, no video export |
+| 83 | Motion timeline | Partially implemented | [Preview.tsx](../studio/Preview.tsx) | Related | Exercised | Unverified | Per-node keyframes with browser WebM recording, no frame-accurate encoding |
 | 84 | Live responsive simulator | Partially implemented | [Preview.tsx](../studio/Preview.tsx) | — | — | Local | Manual side-by-side widths, no collision detection |
 | 85 | Accessibility inspector | Partially implemented | [Panels.tsx](../studio/Panels.tsx) | — | — | Local | Solid backgrounds only, no vision simulation or certification |
 | 86 | Screenshot to editable design | Partially implemented | [media.ts](../studio/media.ts) | — | — | Unverified | Local English OCR and color regions, no semantic grouping |

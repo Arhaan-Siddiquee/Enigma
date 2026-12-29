@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Editor } from "./useEditor";
 import { Color, Block, Num, Pick, Field } from "./Controls";
-import { N, presets, uid, family } from "./model";
+import { N, presets, uid, family, bounds } from "./model";
 import {
   customFont,
   fonts,
@@ -833,6 +833,9 @@ export function Inspector({ e }: { e: Editor }) {
             {n.d && (
               <Field label='Path data' value={n.d} set={(d) => set({ d })} />
             )}
+            {selected.length === 2 && (
+              <Regions e={e} key={JSON.stringify(selected)} />
+            )}
             {selected.length > 1 ? (
               (["unite", "subtract", "intersect", "exclude"] as const).map(
                 (op) => (
@@ -876,6 +879,11 @@ export function Inspector({ e }: { e: Editor }) {
               <>
                 <button onClick={() => e.instance(n)}>Create instance</button>
                 <Field
+                  label='Component set'
+                  value={n.componentSet || ""}
+                  set={(componentSet) => set({ componentSet })}
+                />
+                <Field
                   label='Variant'
                   value={n.variant || ""}
                   set={(variant) => set({ variant })}
@@ -905,6 +913,25 @@ export function Inspector({ e }: { e: Editor }) {
                 >
                   Detach
                 </button>
+                {n.componentSet && (
+                  <label className='pick'>
+                    Variant
+                    <select
+                      value={n.instance}
+                      onChange={(ev) => set({ instance: ev.target.value })}
+                    >
+                      {doc.nodes
+                        .filter(
+                          (v) => v.main && v.componentSet === n.componentSet
+                        )
+                        .map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.variant || v.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
                 {ref(
                   "instance",
                   "Swap",
@@ -1226,5 +1253,118 @@ function Images({ e }: { e: Editor }) {
         </>
       )}
     </section>
+  );
+}
+
+function Regions({ e }: { e: Editor }) {
+  const [parts, show] = useState<N[]>([]),
+    [keep, choose] = useState<string[]>([]),
+    [busy, setBusy] = useState(false);
+  const [a, b] = e.selected;
+  const box = bounds(parts);
+  const toggle = (id: string) =>
+    choose((old) =>
+      old.includes(id) ? old.filter((v) => v !== id) : [...old, id]
+    );
+  async function build() {
+    setBusy(true);
+    try {
+      if (
+        a.parent !== b.parent ||
+        [a, b].some(
+          (v) =>
+            e.locked(v) ||
+            e.nodes.some((c) => c.parent === v.id) ||
+            ![
+              "rect",
+              "ellipse",
+              "polygon",
+              "star",
+              "arrow",
+              "path",
+              "icon",
+              "ring",
+              "pie",
+            ].includes(v.kind) ||
+            (v.points && !v.closed)
+        )
+      )
+        throw Error("Select two unlocked closed shapes in the same container");
+      const overlap = await boolean([a, b], "intersect");
+      const list = [overlap];
+      for (const pair of [
+        [a, b],
+        [b, a],
+      ]) {
+        try {
+          list.push(await boolean(pair, "subtract"));
+        } catch (err) {
+          if (!(err instanceof Error && err.message === "Empty region"))
+            throw err;
+        }
+      }
+      show(list);
+      choose([overlap.id]);
+    } catch (err) {
+      e.notify(String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function apply() {
+    setBusy(true);
+    try {
+      const chosen = parts.filter((v) => keep.includes(v.id));
+      const result =
+        chosen.length === 1 ? chosen[0] : await boolean(chosen, "unite");
+      e.edit((d) => {
+        d.nodes = d.nodes.filter((v) => v.id !== a.id && v.id !== b.id);
+        d.nodes.push({ ...result, name: "Built path" });
+      });
+      e.select([result.id]);
+    } catch (err) {
+      e.notify(String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!parts.length)
+    return (
+      <button disabled={busy} onClick={build}>
+        Build regions
+      </button>
+    );
+  return (
+    <div>
+      <p>Pick the pieces to keep</p>
+      <svg
+        width='100%'
+        height={130}
+        viewBox={[box.x, box.y, box.w, box.h].join(" ")}
+      >
+        {parts.map((v, i) => (
+          <path
+            key={v.id}
+            d={v.d}
+            transform={"translate(" + v.x + " " + v.y + ")"}
+            fillRule='evenodd'
+            stroke='#191925'
+            vectorEffect='non-scaling-stroke'
+            fill={keep.includes(v.id) ? "#998cff" : "#686875"}
+            role='button'
+            tabIndex={0}
+            aria-label={"Region " + (i + 1)}
+            aria-pressed={keep.includes(v.id)}
+            onClick={() => toggle(v.id)}
+            onKeyDown={(ev) => {
+              if (ev.key === "Enter") toggle(v.id);
+            }}
+          />
+        ))}
+      </svg>
+      <button disabled={busy || !keep.length} onClick={apply}>
+        Keep selected regions
+      </button>
+    </div>
   );
 }

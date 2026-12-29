@@ -190,3 +190,72 @@ test("vector union is editable; pages and guides persist", async ({
     .click();
   await expect(p.locator('[data-index="0"]')).toHaveCount(1);
 });
+test("build an overlap region and swap named component variants", async ({
+  page: p,
+}) => {
+  await ready(p);
+  await draw(p, "r", 400, 180, 600, 380);
+  await draw(p, "o", 500, 250, 700, 450);
+  await p.keyboard.press("Control+a");
+  await button(p, "Build regions").click();
+  await expect(p.getByRole("button", { name: /^Region \d$/ })).toHaveCount(3);
+  await button(p, "Keep selected regions").click();
+  await expect(p.locator('.board [data-name="Built path"]')).toHaveCount(1);
+  await p.keyboard.press("Control+z");
+  await p.mouse.click(440, 220);
+  await p.keyboard.press("Control+Alt+k");
+  await field(p, "Component set", "Control");
+  await field(p, "Variant", "primary");
+  await p.keyboard.press("Control+d");
+  await field(p, "Variant", "hover");
+  await field(p, "Fill", "#355588");
+  await button(p, "Create instance").click();
+  await expect(p.getByLabel("Fill", { exact: true }).first()).toHaveValue(
+    "#355588"
+  );
+  await p
+    .getByRole("combobox", { name: "Variant", exact: true })
+    .selectOption({ label: "primary" });
+  await expect(p.getByLabel("Fill", { exact: true }).first()).toHaveValue(
+    "#998cff"
+  );
+});
+test("record WebM motion from two keyframes", async ({ page: p }) => {
+  await ready(p);
+  await draw(p, "f", 330, 145, 650, 580);
+  await draw(p, "r", 370, 220, 500, 280);
+  await button(p, "Motion timeline").click();
+  await button(p, "Add keyframe").click();
+  await p.keyboard.press("Escape");
+  await field(p, "X", "155");
+  await button(p, "Motion timeline").click();
+  await field(p, "Duration ms", "800");
+  await field(p, "Time ms", "800");
+  await button(p, "Add keyframe").click();
+  const wait = p.waitForEvent("download", { timeout: 10000 });
+  await button(p, "Export WebM").click();
+  const bytes = await readFile(await (await wait).path());
+  expect(bytes.length).toBeGreaterThan(500);
+  expect(bytes.subarray(0, 4).toString("hex")).toEqual("1a45dfa3");
+  const decoded = await p.evaluate(async (base64) => {
+    const video = document.createElement("video");
+    video.src = "data:video/webm;base64," + base64;
+    video.muted = true;
+    await video.play();
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d")!;
+    const sample = () => {
+      ctx.drawImage(video, 0, 0);
+      return ctx.getImageData(60, 95, 1, 1).data[0];
+    };
+    const first = sample();
+    await new Promise<void>((resolve, reject) => {
+      video.onended = () => resolve();
+      video.onerror = () => reject(Error("Decode failed"));
+    });
+    return [first, sample()];
+  }, bytes.toString("base64"));
+  expect(decoded[1] - decoded[0]).toBeGreaterThan(50);
+});

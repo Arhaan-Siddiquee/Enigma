@@ -15,7 +15,7 @@ import { layout, constrain } from "../studio/layout";
 import { shape, path } from "../studio/geometry";
 import { conflicts, diff, patch, reverse } from "../studio/storage";
 import { source } from "../studio/output";
-import { spring, at } from "../studio/Preview";
+import { spring, at } from "../studio/animation";
 const page = "first";
 test("nested transforms invert through rotation and mirroring", () => {
   const a = make("frame", page, -33, 17, { angle: 42, flipX: true }),
