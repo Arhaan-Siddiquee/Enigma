@@ -1,8 +1,8 @@
-import React, { useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { SlidersHorizontal } from "lucide-react";
 
 import { RightSidebarProps } from "@/types/type";
-import { bringElement, modifyShape } from "@/lib/shapes";
+import { modifyShape } from "@/lib/shapes";
 
 import Text from "./settings/Text";
 import Color from "./settings/Color";

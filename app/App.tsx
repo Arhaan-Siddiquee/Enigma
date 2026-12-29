@@ -177,7 +177,7 @@ const Home = () => {
     if (!canvasObjects || canvasObjects.size === 0) return true;
 
     // delete all the shapes from the store
-    for (const [key, value] of canvasObjects.entries()) {
+    for (const key of canvasObjects.keys()) {
       canvasObjects.delete(key);
     }
 

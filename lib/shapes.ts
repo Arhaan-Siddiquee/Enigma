@@ -3,7 +3,6 @@ import { v4 as uuidv4 } from "uuid";
 
 import {
   CustomFabricObject,
-  ElementDirection,
   ImageUpload,
   ModifyShape,
 } from "@/types/type";
@@ -158,29 +157,4 @@ export const modifyShape = ({
   activeObjectRef.current = selectedElement;
 
   syncShapeInStorage(selectedElement);
-};
-
-export const bringElement = ({
-  canvas,
-  direction,
-  syncShapeInStorage,
-}: ElementDirection) => {
-  if (!canvas) return;
-
-  // get the selected element. If there is no selected element or there are more than one selected element, return
-  const selectedElement = canvas.getActiveObject();
-
-  if (!selectedElement || selectedElement?.type === "activeSelection") return;
-
-  // bring the selected element to the front
-  if (direction === "front") {
-    canvas.bringToFront(selectedElement);
-  } else if (direction === "back") {
-    canvas.sendToBack(selectedElement);
-  }
-
-  // canvas.renderAll();
-  syncShapeInStorage(selectedElement);
-
-  // re-render all objects on the canvas
 };

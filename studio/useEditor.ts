@@ -12,7 +12,6 @@ import {
   family,
   moveInto,
   world,
-  space,
 } from "./model";
 import { layout } from "./layout";
 import {
@@ -57,7 +56,12 @@ export function useEditor() {
     [tab, setTab] = useState("Design"),
     [left, setLeft] = useState("Layers"),
     [focus, setFocus] = useState(false);
-  const [cam, camera] = useState<Camera>({ x: 60, y: 60, z: 1 }),
+  const [cam, camera] = useState<Camera>(
+      () =>
+        JSON.parse(
+          sessionStorage.getItem("view:" + id + ":" + current) || "null"
+        ) || { x: 60, y: 60, z: 1 }
+    ),
     cameras = useRef(new Map<string, Camera>()),
     [size, resize] = useState({ w: 900, h: 740 });
   const [message, notify] = useState(""),
@@ -84,8 +88,8 @@ export function useEditor() {
     eraser: 24,
     lw: 244,
     rw: 286,
-    left: true,
-    right: true,
+    left: innerWidth > 960,
+    right: innerWidth > 960,
     keys: {} as Record<string, string>,
     ...(JSON.parse(localStorage.getItem("studio-prefs") || "{}") as Record<
       string,
@@ -98,6 +102,9 @@ export function useEditor() {
     localStorage.setItem("studio-prefs", JSON.stringify(next));
   };
   const page = doc.pages.find((p) => p.id === current) || doc.pages[0];
+  useEffect(() => {
+    sessionStorage.setItem("view:" + id + ":" + current, JSON.stringify(cam));
+  }, [id, current, cam]);
   const nodes = useMemo(
     () => doc.nodes.filter((n) => n.page === page.id),
     [doc, page.id]
@@ -301,7 +308,8 @@ export function useEditor() {
   }
   function instance(main: N, at?: Point) {
     const source = doc.nodes.filter((v) => v.page === main.page),
-      base = source.filter((v) => family(source, [main.id]).has(v.id));
+      descendants = family(source, [main.id]),
+      base = source.filter((v) => descendants.has(v.id));
     const copies = cloneNodes(base, [main.id], 0, page.id);
     for (const [i, v] of copies.entries()) {
       v.instance = base[i].id;
@@ -311,7 +319,11 @@ export function useEditor() {
         const pos = world(source, main);
         v.parent = "root";
         v.name = main.name + " instance";
-        v.x = at?.x ?? pos.x + pos.w + 32;
+        v.x =
+          at?.x ??
+          pos.x +
+            (pos.w + 32) *
+              (1 + nodes.filter((x) => x.instance === main.id).length);
         v.y = at?.y ?? pos.y;
       }
     }

@@ -138,14 +138,16 @@ export function layout(d: Doc, before?: Doc) {
         )
           Object.assign(n, { [k]: v });
     const style = d.styles.find((s) => s.id === n.style);
-    if (style) Object.assign(n, style.props);
+    if (style)
+      for (const [k, v] of Object.entries(style.props))
+        if (!n.overrides?.includes(k)) Object.assign(n, { [k]: v });
     let token = d.tokens.find((t) => t.id === n.token);
     const field = token?.field;
     for (let i = 0; token?.alias && i < 64; i++) {
       const alias = token.alias;
       token = d.tokens.find((t) => t.id === alias);
     }
-    if (token && field) {
+    if (token && field && !n.overrides?.includes(field)) {
       const value = (n.mode || d.mode) === "dark" ? token.dark : token.light;
       if (field === "text") n.text = value;
       else if (field === "hidden") n.hidden = value === "true";

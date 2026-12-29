@@ -1,0 +1,713 @@
+.studio {
+  --bg: #17181b;
+  --panel: #1e1f23;
+  --raised: #28292f;
+  --line: #34353c;
+  --fg: #f1f1f5;
+  --sub: #a1a2ae;
+  --a: #998bff;
+  --select: #403a63;
+  --dots: #36373e;
+  --glass: #23242aeb;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+  letter-spacing: 0.01em;
+}
+.studio * {
+  font-family: var(--font-work-sans), Arial, sans-serif;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.studio[data-theme="light"] {
+  --bg: #f1f1f4;
+  --panel: #fff;
+  --raised: #f3f3f7;
+  --line: #e1e1e8;
+  --fg: #191923;
+  --sub: #626276;
+  --a: #7157ea;
+  --select: #e6e2ff;
+  --dots: #d5d5df;
+  --glass: #ffffffed;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  .studio[data-theme="system"] {
+    --bg: #f1f1f4;
+    --panel: white;
+    --raised: #f3f3f7;
+    --line: #e1e1e8;
+    --fg: #191923;
+    --sub: #626276;
+    --a: #7157ea;
+    --select: #e6e2ff;
+    --dots: #d5d5df;
+    --glass: #ffffffed;
+    color-scheme: light;
+  }
+}
+.studio header,
+.studio .row,
+.studio .layer,
+.studio .dock,
+.studio .title,
+.studio .toolbar > div,
+.studio .tabs,
+.studio .search,
+.studio .work,
+.studio .pick,
+.studio .spread,
+.studio .treeTitle,
+.studio .color,
+.studio .swatches,
+.studio .num {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.studio header {
+  background: var(--panel);
+  height: 49px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 12px;
+}
+.studio header a {
+  color: var(--a);
+  padding: 4px 9px 4px 0;
+}
+.studio header a svg {
+  width: 26px;
+  height: 26px;
+}
+.studio button,
+.studio .dialog a {
+  padding: 6px 9px;
+  min-height: 29px;
+  transition:
+    background 0.14s,
+    color 0.14s;
+  cursor: pointer;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio button:hover,
+.studio .dialog a:hover,
+.studio .layer:hover {
+  background: var(--raised);
+}
+.studio button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.studio button svg,
+.studio .layer > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.65;
+  flex-shrink: 0;
+}
+.studio .primary,
+.studio button.chosen {
+  background: #806df4;
+  color: white;
+  font-weight: 600;
+}
+.studio .primary:hover,
+.studio button.chosen:hover {
+  background: #9382ff;
+}
+.studio button.on,
+.studio .layer.active,
+.studio button.active {
+  background: var(--select);
+  color: var(--fg);
+}
+.studio .grow {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.studio .row {
+  flex-wrap: wrap;
+}
+.studio .tight {
+  gap: 2px;
+}
+.studio .tight button {
+  padding: 5px 7px;
+}
+.studio small,
+.studio p,
+.studio kbd,
+.studio .title span {
+  font-size: 11px;
+  color: var(--sub);
+}
+.studio p {
+  line-height: 1.65;
+  margin: 7px 0;
+}
+.studio .presence,
+.studio .status {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 6px;
+}
+.studio .presence:before,
+.studio .status:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #54d8ae;
+}
+.studio input,
+.studio select,
+.studio textarea,
+.studio .num,
+.studio .color {
+  background: var(--raised);
+  color: var(--fg);
+  font-size: 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 6px 8px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+.studio input:focus,
+.studio button:focus-visible,
+.studio textarea:focus,
+.studio select:focus {
+  outline: 1px solid var(--a);
+}
+.studio .title input {
+  font-weight: 600;
+  background: transparent;
+  width: 138px;
+  font-size: 13px;
+}
+.studio .title button {
+  max-width: 132px;
+  color: var(--sub);
+}
+.studio .work {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  gap: 0;
+  position: relative;
+}
+.studio aside {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background: var(--panel);
+  overflow-y: auto;
+  z-index: 4;
+  position: relative;
+}
+.studio .leftbar {
+  border-right: 1px solid var(--line);
+}
+.studio .rightbar {
+  border-left: 1px solid var(--line);
+}
+.studio .grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: ew-resize;
+  z-index: 6;
+}
+.studio .leftbar .grip {
+  right: 0;
+}
+.studio .rightbar .grip {
+  left: 0;
+}
+.studio .grip:hover {
+  background: var(--a);
+}
+.studio .tabs {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 10px;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 2;
+  flex-shrink: 0;
+}
+.studio .tabs button {
+  color: var(--sub);
+  flex: 1;
+  padding: 5px;
+}
+.studio .tabs button.active {
+  background: var(--raised);
+  color: var(--fg);
+  font-weight: 600;
+}
+.studio section,
+.studio details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 14px;
+  display: block;
+}
+.studio section > *,
+.studio details > * {
+  margin: 3px 0;
+}
+.studio summary,
+.studio h4,
+.studio .treeTitle {
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.studio summary {
+  list-style: none;
+}
+.studio summary:after {
+  content: "+";
+  float: right;
+  color: var(--sub);
+}
+.studio details[open] summary:after {
+  content: "−";
+}
+.studio details[open] summary,
+.studio h4 {
+  margin: 0 0 10px;
+}
+.studio .search {
+  padding: 12px;
+}
+.studio .search select {
+  width: 66px;
+}
+.studio .treeTitle {
+  padding: 0 15px 9px;
+}
+.studio .tree {
+  overflow: auto;
+  flex: 1;
+  min-height: 140px;
+}
+.studio .tree p {
+  padding: 0 15px;
+}
+.studio .layer {
+  height: 30px;
+  gap: 2px;
+  padding-right: 7px;
+}
+.studio .layer[data-over="yes"] {
+  box-shadow: inset 0 -2px var(--a);
+}
+.studio .layer button {
+  padding: 3px 5px;
+}
+.studio .layer svg {
+  width: 14px;
+  height: 14px;
+  color: var(--sub);
+}
+.studio .layer button:first-child {
+  width: 20px;
+}
+.studio .asset {
+  width: 100%;
+  justify-content: start;
+  height: 58px;
+}
+.studio .asset svg {
+  width: 44px;
+  height: 44px;
+}
+.studio .grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 7px 0;
+}
+.studio .pick,
+.studio .spread,
+.studio .palette button,
+.studio .context button {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+}
+.studio .pick {
+  color: var(--sub);
+  margin: 6px 0;
+}
+.studio .pick select {
+  width: 62%;
+}
+.studio .num,
+.studio .color {
+  padding: 0 0 0 8px;
+  gap: 2px;
+}
+.studio .num span {
+  color: var(--sub);
+  cursor: ew-resize;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.studio input[type="color"] {
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.studio .swatches {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.studio .swatches button {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 4px;
+}
+.studio .center {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.studio .surface,
+.studio .board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+.studio .surface {
+  background: radial-gradient(var(--dots) 0.85px, transparent 1px);
+}
+.studio .intro,
+.studio .waiting {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  pointer-events: none;
+  width: 90%;
+}
+.studio .intro > svg {
+  color: var(--a);
+  margin-bottom: 18px;
+  width: 44px;
+  height: 44px;
+}
+.studio .intro h2 {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.studio .intro p {
+  font-size: 13px;
+  margin: 5px 0 20px;
+}
+.studio .intro button,
+.studio .waiting button,
+.studio .restore {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  pointer-events: auto;
+}
+.studio .dock,
+.studio .popover,
+.studio .dialog,
+.studio .toast,
+.studio .mini,
+.studio .restore {
+  position: absolute;
+  border-radius: 13px;
+  background: var(--glass);
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 6px 24px #0003,
+    0 1px 3px #0002;
+  z-index: 3;
+}
+.studio .toolbar {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 23px;
+  padding: 6px;
+  gap: 2px;
+  max-width: 96%;
+  overflow: auto;
+}
+.studio .toolbar > div {
+  gap: 0;
+}
+.studio .toolbar button {
+  height: 35px;
+  padding: 8px;
+  flex-shrink: 0;
+}
+.studio .toolbar button svg {
+  width: 18px;
+  height: 18px;
+}
+.studio .toolbar button[title="More shapes"] {
+  padding: 0;
+}
+.studio .toolbar button[title="More shapes"] svg {
+  width: 13px;
+}
+.studio .zoom {
+  right: 14px;
+  bottom: 25px;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 0;
+}
+.studio .zoom input {
+  width: 53px;
+  text-align: center;
+  background: transparent;
+  padding: 4px;
+}
+.studio .zoom button {
+  padding: 5px;
+}
+.studio .help,
+.studio .restore {
+  position: absolute;
+  bottom: 24px;
+  left: 14px;
+}
+.studio .mini {
+  width: 172px;
+  height: 118px;
+  right: 14px;
+  bottom: 76px;
+  padding: 8px;
+  cursor: crosshair;
+}
+.studio .popover {
+  z-index: 12;
+  padding: 6px;
+}
+.studio .shapes {
+  bottom: 80px;
+  left: 40%;
+  width: 150px;
+}
+.studio .shapes button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  text-transform: capitalize;
+}
+.studio .context {
+  position: fixed;
+  width: 246px;
+  max-height: 345px;
+  overflow: auto;
+}
+.studio .inline-text,
+.studio .chat {
+  position: absolute;
+  z-index: 3;
+  width: 200px;
+  resize: both;
+}
+.studio .chat {
+  top: 30px;
+  left: 30%;
+}
+.studio .veil,
+.studio .show {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #090a0e88;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(4px);
+}
+.studio .dialog {
+  position: relative;
+  width: min(490px, 94vw);
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 17px;
+  animation: openStudio 0.14s ease-out;
+}
+.studio .dialog.wide {
+  width: min(1100px, 96vw);
+}
+.studio .dialog h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.studio .dialog > button,
+.studio .dialog > a {
+  background: var(--raised);
+  margin: 4px;
+}
+.studio .dialog.palette button {
+  background: transparent;
+  margin: 0;
+}
+.studio .dialog.palette button:hover {
+  background: var(--select);
+}
+.studio .palette input {
+  margin-bottom: 8px;
+}
+.studio .toast {
+  bottom: 95px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 10px 18px;
+  max-width: min(450px, 90vw);
+  white-space: pre-wrap;
+}
+.studio pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.6 monospace;
+  user-select: text;
+  padding: 10px;
+  background: var(--bg);
+  max-height: 45vh;
+  overflow: auto;
+}
+.studio .preview {
+  background: #121318;
+  overflow: auto;
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  min-height: 200px;
+  padding: 25px;
+  max-height: 58vh;
+}
+.studio .preview svg {
+  flex-shrink: 0;
+  max-width: none;
+}
+.studio .show {
+  background: #111216;
+}
+.studio .show nav {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 5;
+  color: white;
+  background: #262630;
+  padding: 4px;
+  border-radius: 9px;
+}
+@keyframes openStudio {
+  from {
+    opacity: 0.3;
+    transform: translateY(5px);
+  }
+}
+@media (max-width: 1470px) {
+  .studio .zoom {
+    bottom: 88px;
+  }
+  .studio .mini {
+    bottom: 137px;
+  }
+}
+@media (max-width: 960px) {
+  .studio aside {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    max-width: 80vw;
+  }
+  .studio .rightbar {
+    right: 0;
+  }
+  .studio .title span,
+  .studio .title button,
+  .studio header button span,
+  .studio .status {
+    display: none;
+  }
+  .studio header {
+    gap: 0;
+    padding: 0 4px;
+  }
+  .studio .title input {
+    width: 96px;
+  }
+  .studio .help {
+    bottom: 88px;
+  }
+}
+@media (max-width: 610px) {
+  .studio header button {
+    padding: 5px;
+  }
+  .studio .title,
+  .studio header button[title="History"],
+  .studio header button[title="Redo"] {
+    display: none;
+  }
+  .studio .zoom {
+    bottom: 83px;
+  }
+  .studio .toolbar {
+    bottom: 14px;
+  }
+  .studio .presence {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

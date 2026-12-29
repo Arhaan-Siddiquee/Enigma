@@ -64,8 +64,8 @@ export type ActiveElement = {
   icon: string;
 } | null;
 
-export interface CustomFabricObject<T extends fabric.Object>
-  extends fabric.Object {
+export type CustomFabricObject<T extends fabric.Object> = T &
+{
   objectId?: string;
 }
 
@@ -77,11 +77,6 @@ export type ModifyShape = {
   syncShapeInStorage: (shape: fabric.Object) => void;
 };
 
-export type ElementDirection = {
-  canvas: fabric.Canvas;
-  direction: string;
-  syncShapeInStorage: (shape: fabric.Object) => void;
-};
 
 export type ImageUpload = {
   file: File;

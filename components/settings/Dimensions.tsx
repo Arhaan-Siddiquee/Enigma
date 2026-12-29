@@ -33,7 +33,7 @@ const Dimensions = ({
             aria-label={item.property}
             min={10}
             onChange={(e) => handleInputChange(item.property, e.target.value)}
-            onBlur={(e) => {
+            onBlur={() => {
               isEditingRef.current = false;
             }}
           />

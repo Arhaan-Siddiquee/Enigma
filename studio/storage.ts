@@ -18,7 +18,17 @@ export function records(d: Doc) {
   const { nodes, ...head } = d;
   return new Map<string, string>([
     ["@", JSON.stringify(head)],
-    ...nodes.map((n) => [n.id, JSON.stringify(n)] as [string, string]),
+    ...nodes.map(
+      (n) =>
+        [
+          n.id,
+          JSON.stringify(
+            Object.fromEntries(
+              Object.entries(n).sort(([a], [b]) => a.localeCompare(b))
+            )
+          ),
+        ] as [string, string]
+    ),
   ]);
 }
 export function diff(a: Doc, b: Doc) {
@@ -116,6 +126,8 @@ export function connect(
     presence: (p: Peer) => void = () => {},
     close = () => {};
   const fail = () => status("Sync error");
+  const recovery = "enigma:pending:" + id;
+  let revision = 0;
   if (id.startsWith("shared-") && publicKey) {
     const client = createClient({ publicApiKey: publicKey, throttle: 32 });
     const { room, leave } = client.enterRoom<
@@ -171,7 +183,17 @@ export function connect(
     read<Doc>(id)
       .then((doc) => {
         if (!active) return;
-        receive(doc ? parse(doc) : blank());
+        const pending = sessionStorage.getItem(recovery);
+        const current = doc ? parse(doc) : blank();
+        if (pending) {
+          const next = patch(current, JSON.parse(pending));
+          receive(next);
+          write(id, next)
+            .then(() => {
+              if (!revision) sessionStorage.removeItem(recovery);
+            })
+            .catch(fail);
+        } else receive(current);
         status("On device");
       })
       .catch(() => status("Recovery failed"));
@@ -190,9 +212,17 @@ export function connect(
         send(changes);
         return;
       }
+      const batch = ++revision;
+      try {
+        sessionStorage.setItem(recovery, JSON.stringify(changes));
+      } catch {
+        sessionStorage.removeItem(recovery);
+      }
       status("Saving…");
       write(id, d)
         .then(() => {
+          if (!active || revision !== batch) return;
+          sessionStorage.removeItem(recovery);
           send(changes);
           status("On device");
         })

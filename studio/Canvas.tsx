@@ -312,7 +312,18 @@ export function Canvas({
       return;
     }
     if (d.mode === "connect") return tip(p);
-    const temp = structuredClone(d.source),
+    const plainMove =
+      d.mode === "move" &&
+      d.keys.length === 1 &&
+      by.get(d.keys[0])?.parent === "root";
+    const temp = plainMove
+        ? {
+            ...d.source,
+            nodes: d.source.nodes.map((v) =>
+              d.keys.includes(v.id) ? { ...v } : v
+            ),
+          }
+        : structuredClone(d.source),
       v = d.node;
     if (d.mode === "pencil" && v && d.points) {
       const last = d.points[d.points.length - 1];
@@ -440,7 +451,7 @@ export function Canvas({
             } else Object.assign(s, { x, y });
           }
         }
-    e.setDoc(layout(temp, d.source));
+    e.setDoc(plainMove ? temp : layout(temp, d.source));
   }
   function up(ev: PointerEvent<SVGSVGElement>) {
     const d = drag.current;
