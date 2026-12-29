@@ -37,7 +37,6 @@ import {
   HelpCircle,
   Command,
 } from "lucide-react";
-import "./studio.css";
 const tools: [Tool, string, string, typeof Square][] = [
   ["move", "Move", "v", MousePointer2],
   ["hand", "Hand", "h", Hand],

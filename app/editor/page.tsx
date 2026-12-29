@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Loader from "@/components/Loader";
 import "@liveblocks/react-comments/styles.css";
 import "./editor.css";
+import "@/studio/studio.css";
 
 const Workspace = dynamic(() => import("./Workspace"), {
   ssr: false,
