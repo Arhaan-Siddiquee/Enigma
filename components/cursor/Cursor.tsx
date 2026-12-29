@@ -1,4 +1,4 @@
-import CursorSVG from "@/public/assets/CursorSVG";
+import CursorSVG from "./CursorSVG";
 
 type Props = {
   color: string;
