@@ -818,6 +818,23 @@ export function Canvas({
             .filter((v) => v.page === page.id)
             .map((p, i) => (
               <g key={i} pointerEvents='none' fill='#f89464'>
+                {p.selected.map((id) => {
+                  const node = by.get(id);
+                  if (!node) return null;
+                  const b = world(nodes, node);
+                  return (
+                    <rect
+                      key={id}
+                      x={b.x}
+                      y={b.y}
+                      width={b.w}
+                      height={b.h}
+                      stroke='#f89464'
+                      fill='none'
+                      strokeWidth={1 / z}
+                    />
+                  );
+                })}
                 <circle cx={p.x} cy={p.y} r={5 / z} />
                 <text x={p.x + 8 / z} y={p.y} fontSize={14 / z}>
                   {p.message || "Guest " + (i + 1)}

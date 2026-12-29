@@ -115,6 +115,16 @@ export async function newLocal(doc = blank()) {
   remember({ id, name: doc.name });
   location.assign(address(id));
 }
+export function enterStudio(id: string) {
+  if (!publicKey) throw Error("Liveblocks public key missing");
+  return createClient({ publicApiKey: publicKey, throttle: 32 }).enterRoom<
+    { pointer: Peer | null },
+    Record<string, string | LiveMap<string, string>>
+  >("enigma-v2-" + id, {
+    initialPresence: { pointer: null },
+    initialStorage: {},
+  });
+}
 export function connect(
   id: string,
   receive: (d: Doc) => void,
@@ -129,14 +139,7 @@ export function connect(
   const recovery = "enigma:pending:" + id;
   let revision = 0;
   if (id.startsWith("shared-") && publicKey) {
-    const client = createClient({ publicApiKey: publicKey, throttle: 32 });
-    const { room, leave } = client.enterRoom<
-      { pointer: Peer | null },
-      { records: LiveMap<string, string> }
-    >("enigma-v2-" + id, {
-      initialPresence: { pointer: null },
-      initialStorage: { records: new LiveMap() },
-    });
+    const { room, leave } = enterStudio(id);
     const sync = () =>
       status(
         room.getStatus() === "connected"
@@ -150,7 +153,20 @@ export function connect(
     room.subscribe("error", fail);
     room.subscribe("others", (others) =>
       peers(
-        others.flatMap((o) => (o.presence?.pointer ? [o.presence.pointer] : []))
+        others.map((o) => {
+          const p = o.presence?.pointer;
+          return p &&
+            Number.isFinite(p.x) &&
+            Number.isFinite(p.y) &&
+            typeof p.message === "string" &&
+            Array.isArray(p.selected)
+            ? {
+                ...p,
+                message: p.message.slice(0, 200),
+                selected: p.selected.slice(0, 100),
+              }
+            : { page: "", x: 0, y: 0, selected: [], message: "" };
+        })
       )
     );
     presence = (pointer) => room.updatePresence({ pointer });
@@ -158,10 +174,23 @@ export function connect(
       .getStorage()
       .then(({ root }) => {
         if (!active) return;
-        const m = root.get("records");
+        // New rooms store independent fields directly on the server-created root.
+        // Continue reading the earlier nested map when a room already has one.
+        const map = () => {
+          const m = root.get("records");
+          return m instanceof LiveMap ? m : null;
+        };
         const refresh = () => {
           try {
-            receive(decode(new Map(m.entries())));
+            const m = map();
+            const values = new Map<string, string>();
+            if (m) {
+              for (const [key, v] of m.entries()) values.set(key, v);
+            } else
+              for (const [key, v] of Object.entries(root.toObject()))
+                if (key.startsWith("v2_") && typeof v === "string")
+                  values.set(key.slice(3), v);
+            receive(decode(values));
             sync();
           } catch {
             fail();
@@ -169,11 +198,14 @@ export function connect(
         };
         send = (changes) =>
           room.batch(() => {
-            for (const c of changes)
-              if (c.to) m.set(c.key, c.to);
-              else m.delete(c.key);
+            const old = map();
+            for (const c of changes) {
+              const key = old ? c.key : "v2_" + c.key;
+              if (c.to) (old || root).set(key, c.to);
+              else (old || root).delete(key);
+            }
           });
-        room.subscribe(m, refresh);
+        room.subscribe(root, refresh, { isDeep: true });
         refresh();
       })
       .catch(fail);

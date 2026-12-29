@@ -5,6 +5,8 @@ import { Doc, uid, N } from "./model";
 import { batch, download, output, source } from "./output";
 import {
   address,
+  enterStudio,
+  records,
   publicKey,
   read,
   write,
@@ -62,18 +64,12 @@ export function Panels({ e }: { e: Editor }) {
     const key = "shared-" + uid();
     if (doc.nodes.some((v) => JSON.stringify(v).length > 90000))
       return e.notify("An image or path is too large for sharing");
-    const { createClient, LiveMap } = await import("@liveblocks/client");
-    const { room, leave } = createClient({
-      publicApiKey: publicKey!,
-    }).enterRoom("enigma-v2-" + key, {
-      initialPresence: {},
-      initialStorage: { records: new LiveMap<string, string>() },
-    });
+    const { room, leave } = enterStudio(key);
     try {
       const { root } = await room.getStorage();
-      const { records } = await import("./storage");
+
       room.batch(() => {
-        for (const [k, v] of records(doc)) root.get("records").set(k, v);
+        for (const [k, v] of records(doc)) root.set("v2_" + k, v);
       });
       if (room.getStorageStatus() !== "synchronized")
         await new Promise<void>((ok, fail) => {
