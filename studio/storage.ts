@@ -1,0 +1,207 @@
+import { blank, Doc, N, parse, uid, Point } from "./model";
+import { createClient, LiveMap } from "@liveblocks/client";
+
+export type Snapshot = {
+  label: string;
+  time: number;
+  doc: Doc;
+  base?: Doc;
+  branch?: boolean;
+};
+export type Peer = Point & {
+  page: string;
+  selected: string[];
+  message: string;
+};
+export type Change = { key: string; from?: string; to?: string };
+export function records(d: Doc) {
+  const { nodes, ...head } = d;
+  return new Map<string, string>([
+    ["@", JSON.stringify(head)],
+    ...nodes.map((n) => [n.id, JSON.stringify(n)] as [string, string]),
+  ]);
+}
+export function diff(a: Doc, b: Doc) {
+  const x = records(a),
+    y = records(b);
+  return [...new Set([...x.keys(), ...y.keys()])]
+    .filter((k) => x.get(k) !== y.get(k))
+    .map((key) => ({ key, from: x.get(key), to: y.get(key) }));
+}
+function decode(m: Map<string, string>) {
+  const { nodes, ...head } = blank();
+  for (const [k, v] of m)
+    if (k !== "@") {
+      const n: N = JSON.parse(v);
+      if (n.id !== k) throw Error("Bad key");
+      nodes.push(n);
+    }
+  return parse({ ...JSON.parse(m.get("@") || JSON.stringify(head)), nodes });
+}
+export function patch(d: Doc, changes: Change[], force = false) {
+  const m = records(d);
+  for (const c of changes)
+    if (force || m.get(c.key) === c.from) {
+      if (c.to) m.set(c.key, c.to);
+      else m.delete(c.key);
+    }
+  return decode(m);
+}
+export function reverse(changes: Change[]) {
+  return changes.map((c) => ({ key: c.key, from: c.to, to: c.from }));
+}
+export function conflicts(base: Doc, branch: Doc, current: Doc) {
+  const m = records(current);
+  return diff(base, branch)
+    .filter((c) => m.get(c.key) !== c.to)
+    .map((c) => ({ ...c, conflict: m.get(c.key) !== c.from }));
+}
+let db: Promise<IDBDatabase>;
+function open() {
+  return (db ??= new Promise((resolve, reject) => {
+    const req = indexedDB.open("enigma-studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("documents");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+export async function read<T>(key: string): Promise<T | undefined> {
+  const database = await open();
+  return new Promise((resolve, reject) => {
+    const req = database
+      .transaction("documents")
+      .objectStore("documents")
+      .get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+export async function write(key: string, value: unknown) {
+  const database = await open();
+  return new Promise<void>((resolve, reject) => {
+    const tx = database.transaction("documents", "readwrite");
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+    tx.objectStore("documents").put(value, key);
+  });
+}
+export type Recent = { id: string; name: string; deleted?: boolean };
+export function recent(): Recent[] {
+  return JSON.parse(localStorage.getItem("enigma:recent") || "[]");
+}
+export function remember(item: Recent) {
+  localStorage.setItem(
+    "enigma:recent",
+    JSON.stringify(
+      [item, ...recent().filter((i) => i.id !== item.id)].slice(0, 80)
+    )
+  );
+}
+export const publicKey = process.env.NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY;
+export const address = (id: string) => "/editor?doc=" + encodeURIComponent(id);
+export async function newLocal(doc = blank()) {
+  const id = "local-" + uid();
+  await write(id, doc);
+  remember({ id, name: doc.name });
+  location.assign(address(id));
+}
+export function connect(
+  id: string,
+  receive: (d: Doc) => void,
+  status: (s: string) => void,
+  peers: (p: Peer[]) => void
+) {
+  let active = true,
+    send: (c: Change[]) => void = () => {},
+    presence: (p: Peer) => void = () => {},
+    close = () => {};
+  const fail = () => status("Sync error");
+  if (id.startsWith("shared-") && publicKey) {
+    const client = createClient({ publicApiKey: publicKey, throttle: 32 });
+    const { room, leave } = client.enterRoom<
+      { pointer: Peer | null },
+      { records: LiveMap<string, string> }
+    >("enigma-v2-" + id, {
+      initialPresence: { pointer: null },
+      initialStorage: { records: new LiveMap() },
+    });
+    const sync = () =>
+      status(
+        room.getStatus() === "connected"
+          ? room.getStorageStatus() === "synchronized"
+            ? "Synced"
+            : "Syncing…"
+          : "Offline"
+      );
+    room.subscribe("status", sync);
+    room.subscribe("storage-status", sync);
+    room.subscribe("error", fail);
+    room.subscribe("others", (others) =>
+      peers(
+        others.flatMap((o) => (o.presence?.pointer ? [o.presence.pointer] : []))
+      )
+    );
+    presence = (pointer) => room.updatePresence({ pointer });
+    room
+      .getStorage()
+      .then(({ root }) => {
+        if (!active) return;
+        const m = root.get("records");
+        const refresh = () => {
+          try {
+            receive(decode(new Map(m.entries())));
+            sync();
+          } catch {
+            fail();
+          }
+        };
+        send = (changes) =>
+          room.batch(() => {
+            for (const c of changes)
+              if (c.to) m.set(c.key, c.to);
+              else m.delete(c.key);
+          });
+        room.subscribe(m, refresh);
+        refresh();
+      })
+      .catch(fail);
+    close = leave;
+  } else {
+    const channel = new BroadcastChannel("enigma:" + id);
+    read<Doc>(id)
+      .then((doc) => {
+        if (!active) return;
+        receive(doc ? parse(doc) : blank());
+        status("On device");
+      })
+      .catch(() => status("Recovery failed"));
+    channel.onmessage = () =>
+      read<Doc>(id)
+        .then((doc) => {
+          if (doc && active) receive(parse(doc));
+        })
+        .catch(fail);
+    send = () => channel.postMessage("updated");
+    close = () => channel.close();
+  }
+  return {
+    save(d: Doc, changes: Change[]) {
+      if (id.startsWith("shared-")) {
+        send(changes);
+        return;
+      }
+      status("Saving…");
+      write(id, d)
+        .then(() => {
+          send(changes);
+          status("On device");
+        })
+        .catch(() => status("Save failed"));
+    },
+    point: (p: Peer) => presence(p),
+    close: () => {
+      active = false;
+      close();
+    },
+  };
+}
