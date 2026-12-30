@@ -36,8 +36,20 @@ test("Private files require accepted grants and enforce role changes on every op
       peers: unknown[];
     }>;
   const deny = (p: Promise<any>, status = 403) => assert.rejects(p, { status });
+  await deny(call(null, "assist", { nodes: [] }), 401);
+  for (let i = 0; i < 30; i++) await call(other, "assist", { nodes: [] });
+  await deny(call(other, "assist", { nodes: [] }), 429);
+  await call(owner, "assist", { nodes: [] });
   const doc = blank("Design");
   id = (await call(owner, "create", { doc })).id;
+  await call(owner, "checkpoint", { label: "First" });
+  const versions = (await call(owner, "versions")) as unknown as {
+    versions: { id: string }[];
+  };
+  const version = versions.versions[0].id;
+  await call(owner, "version", { version });
+  await deny(call(null, "version", { version }), 401);
+  await deny(call(other, "versions"));
   await deny(call(null, "read"), 401);
   await deny(call(other, "read"));
   await deny(call(other, "link", { enabled: true }));
@@ -56,6 +68,8 @@ test("Private files require accepted grants and enforce role changes on every op
   assert.equal((await call(guest, "read")).role, "viewer");
   await deny(call(guest, "save", save));
   await deny(call(guest, "members"));
+  await deny(call(guest, "version", { version }));
+  await deny(call(guest, "checkpoint", { label: "bad" }));
   await call(owner, "invite", { email: guest.email, role: "editor" });
   assert.equal((await call(guest, "read")).role, "editor");
   await call(guest, "save", save);

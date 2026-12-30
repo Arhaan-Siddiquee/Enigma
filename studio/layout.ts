@@ -1,3 +1,4 @@
+import { syncInstances } from "./tools";
 import { Doc, N, tree } from "./model";
 export function constrain(child: N, old: N, parent: N) {
   for (const horizontal of [true, false]) {
@@ -112,12 +113,17 @@ function flow(n: N, list: N[]) {
   if (n[hm] === "hug") n[h] = Math.max(1, cross - (n.crossGap ?? gap) + bottom);
 }
 export function layout(d: Doc, before?: Doc) {
+  syncInstances(d, before);
   const m = tree(d.nodes),
     by = new Map(d.nodes.map((n) => [n.id, n])),
     old = new Map(before?.nodes.map((n) => [n.id, n]));
-  function apply(n: N) {
+  const resolved = new Set<string>();
+  function apply(n: N, depth = 0) {
+    if (resolved.has(n.id) || depth > 64) return;
+    resolved.add(n.id);
     const main = by.get(n.instance || "");
-    if (main && !main.instance)
+    if (main) apply(main, depth + 1);
+    if (main)
       for (const [k, v] of Object.entries(main))
         if (
           ![

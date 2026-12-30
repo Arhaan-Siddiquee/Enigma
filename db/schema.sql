@@ -25,3 +25,6 @@ create table if not exists enigma.presence (
   seen timestamptz not null default now(),
   primary key(file_id,user_id)
 );
+
+create table if not exists enigma.assist_usage (account text primary key, day date not null, calls integer not null);
+create table if not exists enigma.checkpoints (file_id uuid references enigma.files on delete cascade, id uuid primary key default gen_random_uuid(), label text not null, created timestamptz not null default now(), body jsonb not null);

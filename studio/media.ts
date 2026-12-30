@@ -225,13 +225,111 @@ export async function reconstruct(n: N, progress: (s: string) => void) {
     const result = await worker.recognize(img, {}, { blocks: true });
     const sx = n.w / img.width,
       sy = n.h / img.height;
-    const shapes = await trace(n, 40, 3, 255);
+    const frame = make("frame", n.page, n.x + n.w + 20, n.y, {
+      name: "Screenshot reconstruction",
+      w: n.w,
+      h: n.h,
+      parent: n.parent,
+    });
+    const canvas = document.createElement("canvas");
+    const w = (canvas.width = 240),
+      h = (canvas.height = Math.min(
+        500,
+        Math.max(1, Math.round((w * n.h) / n.w))
+      ));
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    function color(i: number) {
+      return (
+        "#" +
+        [0, 1, 2]
+          .map((k) => data[4 * i + k].toString(16).padStart(2, "0"))
+          .join("")
+      );
+    }
+    frame.fill = color(0);
+    // Flood-fill flat regions. Ignore small glyphs, noise and irregular photographs.
+    const seen = new Uint8Array(w * h),
+      shapes: N[] = [];
+    for (let i = 0; i < w * h && shapes.length < 180; i++) {
+      if (seen[i]) continue;
+      const queue = [i];
+      seen[i] = 1;
+      let x0 = w,
+        x1 = 0,
+        y0 = h,
+        y1 = 0;
+      for (let j = 0; j < queue.length; j++) {
+        const v = queue[j],
+          x = v % w,
+          y = Math.floor(v / w);
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+        for (const k of [
+          v - w,
+          v + w,
+          x ? v - 1 : -1,
+          x < w - 1 ? v + 1 : -1,
+        ]) {
+          if (
+            k < 0 ||
+            k >= w * h ||
+            seen[k] ||
+            [0, 1, 2].some(
+              (c) => Math.abs(data[4 * k + c] - data[4 * i + c]) > 16
+            )
+          )
+            continue;
+          queue.push(k);
+          seen[k] = 1;
+        }
+      }
+      const width = x1 - x0 + 1,
+        height = y1 - y0 + 1,
+        ratio = queue.length / (width * height);
+      if (
+        width < 6 ||
+        height < 4 ||
+        queue.length < 60 ||
+        ratio < 0.67 ||
+        width * height > w * h * 0.96
+      )
+        continue;
+      shapes.push(
+        make(
+          ratio < 0.83 && Math.abs(width - height) < 3 ? "ellipse" : "rect",
+          n.page,
+          (x0 * n.w) / w,
+          (y0 * n.h) / h,
+          {
+            parent: frame.id,
+            name: "Region " + (shapes.length + 1),
+            w: (width * n.w) / w,
+            h: (height * n.h) / h,
+            fill: color(i),
+          }
+        )
+      );
+    }
+    shapes.sort((a, b) => b.w * b.h - a.w * a.h);
     const text = (result.data.blocks || []).flatMap((b) =>
       b.paragraphs.flatMap((p) =>
         p.lines.map((l) => {
           const { x0, y0, x1, y1 } = l.bbox;
-          return make("text", n.page, n.x + n.w + 20 + x0 * sx, n.y + y0 * sy, {
-            parent: n.parent,
+          const x = x0 * sx,
+            y = y0 * sy;
+          const bg =
+            [...shapes]
+              .reverse()
+              .find(
+                (v) => x >= v.x && x <= v.x + v.w && y >= v.y && y <= v.y + v.h
+              )?.fill || frame.fill;
+          return make("text", n.page, x, y, {
+            parent: frame.id,
+            fill: parseInt(bg.slice(3, 5), 16) < 120 ? "#ffffff" : "#121212",
             name: "OCR " + Math.round(l.confidence) + "%",
             text: l.text.trim(),
             w: (x1 - x0) * sx,
@@ -241,7 +339,7 @@ export async function reconstruct(n: N, progress: (s: string) => void) {
         })
       )
     );
-    return [...shapes, ...text];
+    return [frame, ...shapes, ...text];
   } finally {
     await worker.terminate();
   }

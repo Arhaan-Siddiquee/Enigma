@@ -13,6 +13,7 @@
     "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
     "@neon/auth": "^0.10.0",
     "@neondatabase/serverless": "^1.2.2",
+    "@types/three": "^0.188.0",
     "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
     "lucide-react": "^0.316.0",
@@ -21,6 +22,7 @@
     "react": "^18",
     "react-dom": "^18",
     "tesseract.js": "^6.0.1",
+    "three": "^0.188.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

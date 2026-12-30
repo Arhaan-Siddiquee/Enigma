@@ -65,7 +65,11 @@ export function Num({
         onChange={(ev) => update(ev.target.value)}
         onBlur={apply}
         onKeyDown={(ev) => {
-          if (ev.key === "Enter") ev.currentTarget.blur();
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.currentTarget.blur();
+          }
           if (ev.key.startsWith("Arrow")) {
             ev.preventDefault();
             set(
@@ -126,7 +130,11 @@ export function Color({
         onChange={(ev) => update(ev.target.value)}
         onBlur={(ev) => apply(ev.target.value)}
         onKeyDown={(ev) => {
-          if (ev.key === "Enter") ev.currentTarget.blur();
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.currentTarget.blur();
+          }
         }}
       />
     </div>
@@ -190,7 +198,11 @@ export function Field({
       key={value}
       defaultValue={value}
       onKeyDown={(ev) => {
-        if (ev.key === "Enter") ev.currentTarget.blur();
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.currentTarget.blur();
+        }
       }}
       onBlur={(ev) => {
         if (ev.target.value !== value) set(ev.target.value);

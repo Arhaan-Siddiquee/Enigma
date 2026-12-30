@@ -113,6 +113,12 @@ const node = z.object({
     .string()
     .regex(/^[MLHVCSQTAZmlhvcsqtaz0-9+.,eE\s-]{1,600000}$/)
     .optional(),
+  edges: z
+    .array(
+      z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()])
+    )
+    .max(20000)
+    .optional(),
   points: z.array(pt).max(20000).optional(),
   closed: z.boolean().optional(),
   vw: size.optional(),
@@ -165,6 +171,20 @@ const node = z.object({
       z.object({ start: num, end: num, color, fontSize: size, font: name })
     )
     .max(100)
+    .optional(),
+  scene3d: z
+    .object({
+      glb: z
+        .string()
+        .max(1800000)
+        .regex(/^[A-Za-z0-9+/=]+$/)
+        .optional(),
+      color,
+      metal: num.min(0).max(1),
+      light: num.min(0).max(10),
+      camera: z.tuple([num, num, num]),
+      target: z.tuple([num, num, num]),
+    })
     .optional(),
   src: z
     .string()
@@ -257,6 +277,7 @@ const token = z.object({
   alias: id.optional(),
 });
 const schema = z.object({
+  workspace: name.optional(),
   version: z.literal(2),
   name,
   pages: z
@@ -264,6 +285,7 @@ const schema = z.object({
       z.object({
         id,
         name,
+        folder: name.optional(),
         guides: z
           .array(z.object({ axis: z.enum(["x", "y"]), pos: num }))
           .max(300),

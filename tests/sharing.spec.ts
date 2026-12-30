@@ -17,6 +17,7 @@ test("owner invites an editor, downgrades them, revokes and toggles public viewi
       )
     ).rows;
   const pages: Page[] = [];
+  let disconnected = false;
   // Supply isolated identities at the browser boundary, and run the production SQL against Postgres in memory.
   async function client(name: string) {
     const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -45,6 +46,8 @@ test("owner invites an editor, downgrades them, revokes and toggles public viewi
     );
     await p.route("**/api/files", async (route) => {
       try {
+        if (disconnected && name === "guest")
+          return await route.abort("internetdisconnected");
         const json = await fileAction(
           sql as unknown as NeonQueryFunction<false, false>,
           user,
@@ -81,10 +84,29 @@ test("owner invites an editor, downgrades them, revokes and toggles public viewi
     await guest.goto(link);
     await guest.getByRole("button", { name: "Accept", exact: true }).click();
     await expect(guest.locator(".layer")).toHaveCount(1);
+    await guest.getByTitle("Open Studio tools").click();
+    await guest.getByRole("button", { name: "Assistant", exact: true }).click();
+    await guest.getByText("Analyze layout").click();
+    await expect(guest.getByText(/29 actions left/)).toBeVisible();
+    await guest.keyboard.press("Escape");
+    await guest.getByTitle("History", { exact: true }).click();
+    guest.once("dialog", (d) => d.accept("Baseline"));
+    await guest.getByText("Save cloud version").click();
+    await expect(guest.getByText(/Baseline/)).toBeVisible();
+    await guest.keyboard.press("Escape");
+    disconnected = true;
     await guest.keyboard.press("r");
     await guest.mouse.click(640, 345);
     await expect(guest.locator(".layer")).toHaveCount(2);
+    await expect(guest.locator(".status")).toContainText("Offline");
+    await expect(owner.locator(".layer")).toHaveCount(1);
+    disconnected = false;
+    await guest.evaluate(() => window.dispatchEvent(new Event("online")));
     await expect(owner.locator(".layer")).toHaveCount(2);
+    await guest.getByTitle("History", { exact: true }).click();
+    await guest.getByText(/Baseline/).click();
+    await expect(guest.locator(".comparison svg")).toHaveCount(2);
+    await guest.keyboard.press("Escape");
     await owner
       .getByLabel("Role for guest@example.invalid")
       .selectOption("viewer");

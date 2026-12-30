@@ -19,7 +19,27 @@ Download **orbit.enigma** above. In Studio, open the menu beside the orange mark
 
 Only the owner and accepted editors can change the file. **General access** starts restricted. The owner can enable a read-only link for anyone, including signed-out visitors. This exposes the entire document, including hidden layers. Turn it off to end anonymous access. Removing a member while the link is enabled still leaves them the same view as any visitor.
 
-Cloud copies support up to 3 MB of document data each. Changes sync every few seconds. Wait for **Synced** before closing a tab. Cloud checkpoints last for the session. Use **Save .enigma** for a portable backup of any design you can edit.
+Cloud copies support up to 3 MB of document data each. Changes sync every few seconds. Wait for **Synced** before closing a tab. Automatic cloud snapshots last for the session. Use **History → Save cloud version** to keep the last ten named versions for all editors. Use **Save .enigma** for a portable backup of any design you can edit.
+
+## Studio tools
+
+Open **Studio tools** in the top bar or the document menu.
+
+| Tool | How to use it |
+| --- | --- |
+| Workspace | Name the team workspace, organize project pages into folders and invite collaborators with Share. One workspace is one file. All projects share permissions, components, tokens and styles. |
+| Nested components | Create an instance of a frame or group. Changes to the source tree propagate to linked descendants. Property overrides stay local. The document depth limit is 64. |
+| Breakpoints | Select a source frame and preview phone, tablet and desktop widths. Create linked instances with independent width and child geometry. Use constraints and auto layout to control reflow. |
+| Versions | Compare a checkpoint with the current page. Colored outlines mark changed layers. Choose records to merge or restore the entire document. |
+| Mesh | Select a shape. Drag and recolor up to 16 control points. |
+| Network | Draw a path, start a branch from any joint, and drag connected joints. Reopen a selected network to edit its straight edges. |
+| Physics | Select unlocked siblings. Set gravity, bounce, horizontal velocity or a spring. Bake 2.5 seconds to the motion timeline. Collision handling uses vertical impacts between rectangular bounds. |
+| 3D | Orbit and light a mesh in WebGL 2. Import a self-contained GLB up to 12 MB. The stage uses one adjustable material. Models up to 1.3 MB can reopen from the selected render. Larger models insert as images. |
+| Assistant | Sign in and verify your address. Select an image to reconstruct a frame with editable text and flat regions. Analyze the page for alignment and contrast issues or insert a suggested layer. |
+
+The assistant uses nearest-neighbor prediction, sibling alignment statistics and contrast checks. Analysis sends up to 300 layer records containing geometry, colors and identifiers. English OCR and portrait segmentation run in the browser and may download models. Complex backgrounds, text and spacing may need correction. No paid language model is called. The server checks verified sessions and counts up to 30 actions per account per database day across analysis, screenshot conversion and portrait cutouts. Failed attempts after authorization count too.
+
+Cloud designs must open online. Once loaded, edits can continue during a connection loss. Pending changes are journaled in tab storage by account and file, then merged on reconnection. Changes already committed on a conflicting layer take priority. Keep the tab open until it says **Synced**. A reload needs online verification and recovery depends on available session storage. Closing a tab can discard offline work.
 
 ## Around the canvas
 
@@ -48,7 +68,7 @@ Open [the local editor](http://localhost:3000/editor). Local files use IndexedDB
 
 ### Optional accounts and collaboration
 
-Use a dedicated Neon database with Neon Auth enabled. Run [the schema](db/schema.sql) as the database owner. Grant the app role usage on the enigma schema and select, insert, update and delete on its three tables. Keep auth tables separate. Enable Google and verified email with one-time codes in the auth settings and allow the exact origin of your deployment.
+Use a dedicated Neon database with Neon Auth enabled. Run [the schema](db/schema.sql) as the database owner. Grant the app role usage on the enigma schema and select, insert, update and delete on its file, membership and presence tables. Grant select, insert and update on enigma.assist_usage, plus select, insert and delete on enigma.checkpoints. Keep auth tables separate. Enable Google and verified email with one-time codes in the auth settings and allow the exact origin of your deployment.
 
 Set these server-only variables in `.env.local` or your hosting provider.
 

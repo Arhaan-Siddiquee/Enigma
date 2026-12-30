@@ -40,7 +40,13 @@ export async function request<T>(
     );
   return data;
 }
-type Update = { doc: Doc | null; role: Role; revision: number; peers: Peer[] };
+type Update = {
+  account?: string;
+  doc: Doc | null;
+  role: Role;
+  revision: number;
+  peers: Peer[];
+};
 export function connectCloud(
   key: string,
   receive: (doc: Doc) => void,
@@ -59,6 +65,17 @@ export function connectCloud(
     dirty = false,
     refresh = false;
   let role: Role | null = null;
+  let journal = "";
+  function persist() {
+    if (!journal) return;
+    try {
+      if (dirty && current && base)
+        sessionStorage.setItem(journal, JSON.stringify(diff(base, current)));
+      else sessionStorage.removeItem(journal);
+    } catch {
+      notify("Recovery storage full. Keep this tab open.");
+    }
+  }
   let pointer: Peer = { x: 0, y: 0, page: "", message: "", selected: [] };
   const schedule = (delay: number) => {
     clearTimeout(timer);
@@ -86,6 +103,7 @@ export function connectCloud(
         revision = result.revision;
         base = sending;
         dirty = current !== sending;
+        persist();
       } else {
         const result = await request<Update>("read", {
           id,
@@ -93,15 +111,49 @@ export function connectCloud(
           pointer: role === "viewer" ? undefined : pointer,
         });
         if (!active) return;
+        if (
+          result.role === "viewer" ||
+          (journal && journal !== "pending:" + id + ":" + result.account)
+        ) {
+          if (dirty && base) {
+            current = base;
+            receive(base);
+            notify("Access changed. Reopened the synced version.");
+          }
+          dirty = false;
+          persist();
+          journal = "";
+        }
+        if (
+          result.role !== "viewer" &&
+          result.account &&
+          !journal &&
+          result.doc
+        ) {
+          journal = "pending:" + id + ":" + result.account;
+          try {
+            const saved = sessionStorage.getItem(journal);
+            if (saved) {
+              const remote = parse(result.doc);
+              const delta = JSON.parse(saved);
+              const recovered = patch(remote, delta);
+              base = remote;
+              current = recovered;
+              dirty = diff(remote, recovered).length > 0;
+              notify(
+                diff(remote, recovered).length < delta.length
+                  ? "Recovered non-conflicting layers. Kept newer remote edits."
+                  : "Recovered pending edits."
+              );
+            }
+          } catch {
+            notify("Could not restore pending changes.");
+          }
+        }
         refresh = false;
         if (result.role !== role) {
           role = result.role;
           access(role);
-          if (role === "viewer" && dirty) {
-            dirty = false;
-            if (base) receive(base);
-            notify("Your access changed to view only.");
-          }
         }
         peers(result.peers);
         if (result.doc) {
@@ -124,6 +176,7 @@ export function connectCloud(
           current = next;
           revision = result.revision;
           receive(next);
+          persist();
         }
       }
       status(dirty ? "Saving…" : role === "viewer" ? "View only" : "Synced");
@@ -138,6 +191,8 @@ export function connectCloud(
       if (!active) return;
       if (error instanceof CloudError && [401, 403].includes(error.status)) {
         dirty = false;
+        persist();
+        journal = "";
         role = null;
         current = base = undefined;
         revision = 0;
@@ -167,6 +222,7 @@ export function connectCloud(
     save(doc: Doc) {
       current = doc;
       dirty = true;
+      persist();
       status("Saving…");
       schedule(160);
     },

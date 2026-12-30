@@ -1,3 +1,4 @@
+import { sample, analyze } from "./assist";
 import { z } from "zod";
 import { parse } from "../studio/model";
 import type { NeonQueryFunction } from "@neondatabase/serverless";
@@ -10,6 +11,13 @@ const member = file.extend({
 const revision = z.number().int().nonnegative().max(2147483647);
 const request = z.discriminatedUnion("action", [
   z.object({ action: z.literal("list") }),
+  z.object({ action: z.literal("assist"), nodes: z.array(sample).max(300) }),
+  file.extend({
+    action: z.literal("checkpoint"),
+    label: z.string().trim().min(1).max(100),
+  }),
+  file.extend({ action: z.literal("versions") }),
+  file.extend({ action: z.literal("version"), version: z.uuid() }),
   z.object({ action: z.literal("create"), doc: z.unknown() }),
   file.extend({
     action: z.literal("read"),
@@ -70,6 +78,15 @@ export async function fileAction(
   const denied = new FileError(403, "Only the file owner can manage access.");
   if (a.action !== "read" && !user)
     throw new FileError(401, "Sign in with a verified email.");
+  if (a.action === "assist") {
+    const rows =
+      await sql`insert into enigma.assist_usage as u(account,day,calls) values(${who},current_date,1)
+ on conflict(account) do update set day=current_date,calls=case when u.day=current_date then u.calls+1 else 1 end
+ where u.day<>current_date or u.calls<30 returning calls`;
+    if (!rows.length)
+      throw new FileError(429, "Daily limit reached. Try tomorrow.");
+    return { ...analyze(a.nodes), remaining: 30 - rows[0].calls };
+  }
   if (a.action === "list") {
     const files = await sql`select f.id, f.body->>'name' as name,
     case when f.owner_id=${who} then 'owner' else m.role end as role,
@@ -87,6 +104,29 @@ export async function fileAction(
     return { id: created.id };
   }
   const id = a.id;
+  if (
+    a.action === "version" ||
+    a.action === "versions" ||
+    a.action === "checkpoint"
+  ) {
+    const [allowed] =
+      await sql`select id from enigma.files f where id=${id} and (owner_id=${who} or exists(select 1 from enigma.members m where m.file_id=f.id and m.user_id=${who} and role='editor'))`;
+    if (!allowed) throw new FileError(403, "Editing access is required.");
+    if (a.action === "version") {
+      const [item] =
+        await sql`select body as doc from enigma.checkpoints where file_id=${id} and id=${a.version}`;
+      if (!item) throw new FileError(404, "Checkpoint expired.");
+      return item;
+    }
+    if (a.action === "checkpoint") {
+      await sql`insert into enigma.checkpoints(file_id,label,body) select id,${a.label},body from enigma.files where id=${id}`;
+      await sql`delete from enigma.checkpoints where id in (select id from enigma.checkpoints where file_id=${id} order by created desc offset 10)`;
+    }
+    return {
+      versions:
+        await sql`select id,label,created from enigma.checkpoints where file_id=${id} order by created desc`,
+    };
+  }
   if (a.action === "read") {
     const [row] =
       await sql`select case when f.owner_id=${who} then 'owner' else coalesce(m.role,'viewer') end as role,
@@ -104,7 +144,7 @@ export async function fileAction(
     if (a.pointer && who && row.role !== "viewer")
       await sql`insert into enigma.presence(file_id,user_id,pointer)
    values (${id},${who},${JSON.stringify(a.pointer)}::jsonb) on conflict(file_id,user_id) do update set pointer=excluded.pointer,seen=now()`;
-    return { ...row, peers: row.peers ?? [] };
+    return { ...row, account: who, peers: row.peers ?? [] };
   }
   if (a.action === "save") {
     const [updated] =

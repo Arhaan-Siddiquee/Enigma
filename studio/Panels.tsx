@@ -1,3 +1,4 @@
+import { StudioTools, Comparison, CloudVersions } from "./StudioTools";
 import { Access } from "./Access";
 import { useState, useRef } from "react";
 import { X } from "lucide-react";
@@ -17,7 +18,6 @@ import {
 } from "./storage";
 import { choose, load } from "./media";
 import { Pick, Num } from "./Controls";
-import { Scene } from "./Scene";
 import { Present, Preview } from "./Preview";
 export function Panels({ e }: { e: Editor }) {
   const { panel, open, n, doc, id, shared } = e;
@@ -46,7 +46,13 @@ export function Panels({ e }: { e: Editor }) {
     }
   }
   if (panel === "Present") return <Present e={e} />;
-  const wide = ["Responsive", "Perspective", "Motion"].includes(panel);
+  const wide = [
+    "Responsive",
+    "Perspective",
+    "Motion",
+    "Studio tools",
+    "History",
+  ].includes(panel);
   return (
     <div className='veil' onMouseDown={close}>
       <div
@@ -61,8 +67,10 @@ export function Panels({ e }: { e: Editor }) {
             <X />
           </button>
         </div>
+        {panel === "Studio tools" && <StudioTools e={e} />}
         {panel === "Documents" && (
           <>
+            <button onClick={() => open("Studio tools")}>Studio tools</button>
             <button onClick={() => newLocal()}>New local file</button>
             <button
               onClick={() => newLocal({ ...doc, name: doc.name + " copy" })}
@@ -237,7 +245,7 @@ export function Panels({ e }: { e: Editor }) {
           <>
             <p>
               {shared
-                ? "Cloud checkpoints last for this session."
+                ? "Local snapshots last for this session. Save a cloud version to keep it."
                 : "Snapshots are kept on this device."}{" "}
               Restoring changes the current document for every connected editor.
             </p>
@@ -297,6 +305,15 @@ export function Panels({ e }: { e: Editor }) {
                 </button>
               </>
             )}
+            {shared && (
+              <CloudVersions
+                e={e}
+                choose={(v) => {
+                  V(v);
+                  K([]);
+                }}
+              />
+            )}
             {e.snapshots.map((s, i) => (
               <button
                 className='spread'
@@ -313,19 +330,11 @@ export function Panels({ e }: { e: Editor }) {
             {snap && (
               <section>
                 <h4>{snap.label}</h4>
-                {snap.doc.nodes
-                  .filter((v) => v.parent === "root")
-                  .slice(0, 6)
-                  .map((v) => (
-                    <svg
-                      key={v.id}
-                      width='120'
-                      height='90'
-                      viewBox={[v.x, v.y, v.w, v.h].join(" ")}
-                    >
-                      <Scene nodes={snap.doc.nodes} root={v.id} />
-                    </svg>
-                  ))}
+                <Comparison
+                  e={e}
+                  other={snap.doc}
+                  changes={changes.map((c) => c.key)}
+                />
                 <p>
                   {changes.length} changed records. Checking a conflict accepts
                   the incoming record.

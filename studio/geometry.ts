@@ -27,6 +27,14 @@ export function shape(n: N) {
   const { w, h } = n,
     x = w / 2,
     y = h / 2;
+  if (n.edges && n.points) {
+    const points = n.points;
+    return n.edges
+      .map(([a, b]) =>
+        points[a] && points[b] ? path([points[a], points[b]]) : ""
+      )
+      .join(" ");
+  }
   if (n.points) return path(n.points, n.closed);
   if (n.d) return n.d;
   if (n.kind === "line") return "M0 0L" + w + " " + h;

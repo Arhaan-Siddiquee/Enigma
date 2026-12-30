@@ -909,3 +909,19 @@
     transition: none !important;
   }
 }
+.studio .labs{display:grid;grid-template-columns:160px 1fr;gap:18px;min-height:390px}
+.studio .labs nav{display:flex;flex-direction:column;gap:5px}
+.studio .labs nav button{justify-content:flex-start;padding:12px}
+.studio .labs nav button[aria-pressed=true]{background:#f65e282d;color:#ff8750}
+.studio .labs section{min-width:0;padding:14px;border-radius:14px;background:#8983830c}
+.studio .labs p{margin:8px 0 18px;max-width:66ch;line-height:1.6}
+.studio .labs .row{flex-wrap:wrap;margin:12px 0}
+.studio .labs input:not([type=range]){width:min(200px,100%)}
+.studio .labs label{display:block;margin:14px 0}
+.studio .labs input[type=range]{display:block;width:100%;accent-color:#ff6227}
+.studio .labs .meshPad,.studio .labs svg.nets{position:relative;display:block;width:95%;height:300px;touch-action:none;background:#191716 center/100% 100%;margin:20px auto}
+.studio .labs .meshPad button{position:absolute;translate:-50% -50%;border-radius:50%;border:3px solid white;padding:0;width:23px;height:23px;touch-action:none;cursor:grab}
+.studio .comparison,.studio .sizes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.studio .sizes{grid-template-columns:repeat(3,1fr)}
+.studio .comparison svg,.studio .sizes svg{width:100%;height:240px;background:#85858518}
+@media(max-width:740px){.studio .labs{display:block}.studio .labs nav{flex-direction:row;flex-wrap:wrap}.studio .sizes{grid-template-columns:1fr}}

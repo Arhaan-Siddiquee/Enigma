@@ -1,3 +1,5 @@
+import { auth } from "./Access";
+import { request } from "./cloud";
 import { useState, useRef } from "react";
 import { Editor } from "./useEditor";
 import { Color, Block, Num, Pick, Field } from "./Controls";
@@ -1150,6 +1152,7 @@ function Typography({ e }: { e: Editor }) {
   );
 }
 function Images({ e }: { e: Editor }) {
+  const { data } = auth.useSession();
   const { n, change: set } = e,
     [status, progress] = useState(""),
     cancel = useRef<AbortController>(),
@@ -1161,6 +1164,8 @@ function Images({ e }: { e: Editor }) {
     cancel.current = controller;
     progress("Processing…");
     try {
+      if (mode === "portrait" || mode === "ocr")
+        await request("assist", { nodes: [] });
       if (mode === "portrait") {
         const src = await background(n, progress, controller.signal);
         if (!controller.signal.aborted)
@@ -1248,8 +1253,16 @@ function Images({ e }: { e: Editor }) {
       ) : (
         <>
           <button onClick={() => run("trace")}>Trace colors</button>
-          <button onClick={() => run("ocr")}>Extract text & regions</button>
-          <button onClick={() => run("portrait")}>Cut out person</button>
+          {data?.user.emailVerified ? (
+            <>
+              <button onClick={() => run("ocr")}>Extract text & regions</button>
+              <button onClick={() => run("portrait")}>Cut out person</button>
+            </>
+          ) : (
+            <button onClick={() => e.open("Account")}>
+              Sign in for screenshot and portrait tools
+            </button>
+          )}
         </>
       )}
     </section>

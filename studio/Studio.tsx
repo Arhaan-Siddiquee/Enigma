@@ -122,6 +122,7 @@ function commands(e: Editor): Cmd[] {
         ["Delete", "delete", e.remove],
       ];
   const global: Cmd[] = [
+    ["Studio tools", "", () => open("Studio tools")],
     ["Undo", "mod+z", () => e.undo()],
     ["Redo", "mod+shift+z", () => e.undo(true)],
     ["Paste", "mod+v", () => e.paste()],
@@ -453,6 +454,13 @@ export default function Studio() {
           </div>
           <small className='status'>{e.status}</small>
           <div className='grow' />
+          <button
+            className='accountBtn'
+            title='Open Studio tools'
+            onClick={() => open("Studio tools")}
+          >
+            Studio tools
+          </button>
           <button title='Commands · Ctrl K' onClick={() => open("Commands")}>
             <Search />
           </button>

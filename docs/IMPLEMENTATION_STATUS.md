@@ -6,7 +6,7 @@ The current release includes a two-shape region picker, named variants and real-
 
 ## Work still open
 
-- Invitations are delivered in the app. Notification email and persistent cloud version history are not available.
-- Simultaneous changes to the same layer can overwrite each other. Structural edits to a main component do not regenerate instance trees.
+- Invitations are delivered in the app. There is no notification email. Editors can persist ten named cloud versions.
+- Simultaneous changes to the same layer can overwrite each other. Linked descendants synchronize within the document depth limit.
 - Video encoding depends on the browser. Effects, custom fonts and external model downloads still need broader testing.
 - Code synchronization works with a local file. Remote project review remains open.

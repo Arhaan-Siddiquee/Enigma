@@ -227,6 +227,7 @@ test("record WebM motion from two keyframes", async ({ page: p }) => {
   await button(p, "Motion timeline").click();
   await button(p, "Add keyframe").click();
   await p.keyboard.press("Escape");
+  await expect(p.getByRole("dialog", { name: "Motion" })).toHaveCount(0);
   await field(p, "X", "155");
   await button(p, "Motion timeline").click();
   await field(p, "Duration ms", "800");

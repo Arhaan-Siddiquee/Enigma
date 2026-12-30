@@ -9,7 +9,7 @@ import type { Editor } from "./useEditor";
 import { Scene } from "./Scene";
 import { Present } from "./Preview";
 
-const auth = createAuthClient();
+export const auth = createAuthClient();
 const message = (err: unknown) =>
   err instanceof Error ? err.message : "Could not complete the request.";
 const cloudUrl = (id: string) => address("cloud-" + id);
