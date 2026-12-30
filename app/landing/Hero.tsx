@@ -1,25 +1,18 @@
 "use client";
-
-import Image from "next/image";
 import {
   ArrowDown,
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Menu,
   X,
+  Play,
+  Pause,
+  MoveHorizontal,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-
-import { Brand, Launch, repository, Wordmark } from "./Brand";
+import { Brand, Launch, repository, Mark } from "./Brand";
 import styles from "./landing.module.css";
-
-const slides = [
-  { art: "star", lines: ["Design in private.", "Create together."] },
-  { art: "layers", lines: ["Build your design", "layer by layer."] },
-  { art: "cursor", lines: ["Invite your team.", "Control access."] },
-];
-
+import s from "./scene.module.css";
+import { animate } from "./sculpture";
 function Navigation() {
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -56,7 +49,7 @@ function Navigation() {
         onClick={() => setExpanded(false)}
       >
         <a href='#overview'>Overview</a>
-        <a href='#features'>Features</a>
+        <a href='#features'>Process</a>
         <a href='#studio'>Studio</a>
         <a href='#playground'>Playground</a>
         <a href={repository} target='_blank' rel='noopener noreferrer'>
@@ -71,173 +64,123 @@ function Navigation() {
   );
 }
 
-function Cursor({ name, className }: { name: string; className: string }) {
-  return (
-    <div aria-hidden='true' className={className}>
-      <div className={styles.pointer}>
-        <svg width='26' height='28' viewBox='0 0 26 28'>
-          <path
-            d='M2 2L24 13L14 16L10 26Z'
-            stroke='white'
-            strokeWidth='2'
-            strokeLinejoin='round'
-            fill='currentColor'
-          />
-        </svg>
-        <span>{name}</span>
-      </div>
-    </div>
-  );
-}
-
+const acts = [
+  [
+    "Design in",
+    "motion.",
+    "Draw, prototype and animate on one canvas. Start in your browser, no account needed.",
+    "Knot",
+  ],
+  [
+    "Build in",
+    "layers.",
+    "Shape paths with Bézier curves, nest responsive frames and reuse components across screens.",
+    "Helix",
+  ],
+  [
+    "Share on",
+    "your terms.",
+    "Invite people to edit a private file or send a view-only link. You decide who gets in.",
+    "Bloom",
+  ],
+];
 export default function Hero() {
-  const [index, setIndex] = useState(0);
-  const stage = useRef<HTMLDivElement>(null);
-  const slide = slides[index];
-  const swipeStart = useRef<number | null>(null);
-
-  useEffect(() => {
-    const node = stage.current!;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver(([entry]) => {
-      node.dataset.paused = String(!entry.isIntersecting);
+  const root = useRef<HTMLElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null);
+  const [paused, pause] = useState(false),
+    [index, set] = useState(0);
+  useEffect(() => animate(root.current!, canvas.current!, set), []);
+  function seek(i: number) {
+    const el = root.current!;
+    window.scrollTo({
+      top:
+        el.getBoundingClientRect().top +
+        scrollY +
+        ((el.offsetHeight - el.firstElementChild!.clientHeight) * i) / 2,
     });
-    observer.observe(node);
-    let frame = 0;
-    function paint() {
-      frame = 0;
-      const y = reduced.matches
-        ? 0
-        : Math.min(window.scrollY, node.offsetHeight);
-      node.style.setProperty("--depth", y + "px");
-    }
-    function scroll() {
-      if (!frame) frame = requestAnimationFrame(paint);
-    }
-    paint();
-    window.addEventListener("scroll", scroll, { passive: true });
-    reduced.addEventListener("change", paint);
-
-    function move(event: PointerEvent) {
-      if (event.pointerType !== "mouse" || reduced.matches) return;
-      const bounds = node.getBoundingClientRect();
-      node.style.setProperty(
-        "--x",
-        String((event.clientX - bounds.left) / bounds.width - 0.5)
-      );
-      node.style.setProperty(
-        "--y",
-        String((event.clientY - bounds.top) / bounds.height - 0.5)
-      );
-    }
-
-    function reset() {
-      node.style.removeProperty("--x");
-      node.style.removeProperty("--y");
-    }
-
-    node.addEventListener("pointermove", move);
-    node.addEventListener("pointerleave", reset);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scroll);
-      reduced.removeEventListener("change", paint);
-      node.removeEventListener("pointermove", move);
-      node.removeEventListener("pointerleave", reset);
-    };
-  }, []);
-
-  function cycle(direction: number) {
-    setIndex(
-      (current) => (current + direction + slides.length) % slides.length
-    );
   }
-
   return (
-    <section
-      id='overview'
-      className={styles.overview}
-      aria-label='Enigma overview'
-    >
-      <Navigation />
-      <div
-        className={styles.hero}
-        ref={stage}
-        onPointerDown={(event) => {
-          if (
-            event.isPrimary &&
-            event.pointerType === "touch" &&
-            !(event.target as Element).closest("a, button")
-          ) {
-            swipeStart.current = event.clientX;
-          }
-        }}
-        onPointerCancel={() => {
-          swipeStart.current = null;
-        }}
-        onPointerUp={(event) => {
-          if (!event.isPrimary || swipeStart.current === null) return;
-          const distance = swipeStart.current - event.clientX;
-          swipeStart.current = null;
-          if (Math.abs(distance) > 50) cycle(Math.sign(distance));
-        }}
-      >
-        <div className={styles.grid} aria-hidden='true'>
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <Wordmark />
-        <div className={styles.sculpture}>
-          <div className={styles.float}>
-            <Image
-              key={slide.art}
-              src={`/landing/${slide.art}.webp`}
-              alt=''
-              width={1340}
-              height={1340}
-              priority={index === 0}
-              unoptimized
-              draggable={false}
-            />
+    <section id='overview' ref={root} className={s.run} data-paused={paused}>
+      <div className={s.pin}>
+        <Navigation />
+        <div className={s.world}>
+          <div className={s.flare} />
+          <div className={s.field} />
+          <div className={s.art}>
+            <div className={s.orbit}>
+              {Array.from({ length: 60 }, (_, i) => (
+                <i key={i} style={{ transform: "rotate(" + i * 6 + "deg)" }} />
+              ))}
+            </div>
+            <canvas ref={canvas} aria-hidden='true' />
+            <span className={s.drag}>
+              <MoveHorizontal size={16} /> Drag to rotate
+            </span>
+          </div>
+          {acts.map(([title, word, body], i) => (
+            <div className={s.copy} key={word} aria-hidden={index !== i}>
+              <div className={s.kicker}>
+                <Mark />{" "}
+                {
+                  ["Enigma design studio", "Vector & layout", "Collaboration"][
+                    i
+                  ]
+                }
+              </div>
+              <h1>
+                {title}
+                <br />
+                <em>{word}</em>
+              </h1>
+              <p>{body}</p>
+              <div className={s.links}>
+                <Launch />
+                {i === 0 ? (
+                  <a href='/demo.mp4'>
+                    <Play size={15} fill='currentColor' />
+                    Watch demo
+                  </a>
+                ) : (
+                  <a href='#studio'>
+                    Try the tools <ArrowDown size={16} />
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+          <div className={s.rail}>
+            <button
+              onClick={() =>
+                index < 2
+                  ? seek(index + 1)
+                  : document.getElementById("studio")?.scrollIntoView()
+              }
+            >
+              <ArrowDown size={16} /> <span>Scroll to explore</span>
+            </button>
+            <div className={s.steps}>
+              {acts.map((a, i) => (
+                <button
+                  key={a[3]}
+                  aria-pressed={i === index}
+                  onClick={() => seek(i)}
+                >
+                  0{i + 1} <span>{a[3]}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              className={s.pause}
+              aria-label={paused ? "Resume animation" : "Pause animation"}
+              onClick={() => pause(!paused)}
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
           </div>
         </div>
-        <Cursor className={styles.leftCursor} name='Maya' />
-        <Cursor className={styles.rightCursor} name='Alex' />
-        <div className={styles.glass}>
-          <div aria-live='polite' aria-atomic='true'>
-            <p key={slide.art}>
-              {slide.lines[0]}
-              <br />
-              {slide.lines[1]}
-            </p>
-          </div>
-          <Launch />
-        </div>
-        <a className={styles.explore} href='#features'>
-          <span>
-            <ArrowDown size={18} aria-hidden='true' />
-          </span>{" "}
-          Scroll to explore
-        </a>
-        <div
-          className={styles.controls}
-          role='group'
-          aria-label='Design slides'
-        >
-          <span>
-            0{index + 1} <b>/</b> 0{slides.length}
-          </span>
-          <button aria-label='Previous slide' onClick={() => cycle(-1)}>
-            <ArrowLeft size={19} />
-          </button>
-          <button aria-label='Next slide' onClick={() => cycle(1)}>
-            <ArrowRight size={19} />
-          </button>
-        </div>
+        <div className={s.progress} />
       </div>
+      <div className={s.anchor} id='features' />
     </section>
   );
 }

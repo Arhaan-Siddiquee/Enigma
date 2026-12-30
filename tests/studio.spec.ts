@@ -307,3 +307,31 @@ test("tour works on a narrow screen with reduced motion", async ({
     await p.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(390);
 });
+
+test("landing sculpture follows scroll, chapter controls and manual rotation", async ({
+  page: p,
+}) => {
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.goto("/");
+  const canvas = p.locator("#overview canvas");
+  const snapshot = () =>
+    canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await expect(p.getByRole("heading", { name: /Design in/ })).toBeVisible();
+  const first = await snapshot();
+  await p.getByRole("button", { name: /02 Helix/i }).click();
+  await expect(p.getByRole("heading", { name: /Build in/ })).toBeVisible();
+  await expect.poll(async () => (await snapshot()) !== first).toBe(true);
+  await p.getByRole("button", { name: /03 Bloom/i }).click();
+  await expect(p.getByRole("heading", { name: /Share on/ })).toBeVisible();
+  const box = (await canvas.boundingBox())!;
+  const before = await snapshot();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(box.x + box.width / 2 + 100, box.y + box.height / 2, {
+    steps: 4,
+  });
+  await p.mouse.up();
+  await expect.poll(async () => (await snapshot()) !== before).toBe(true);
+  await p.getByRole("link", { name: "Overview" }).click();
+  await expect(p.getByRole("heading", { name: /Design in/ })).toBeVisible();
+});

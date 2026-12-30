@@ -57,6 +57,14 @@ export default function Showcase() {
             )
           );
       el.style.setProperty("--drift", String(y));
+      el.style.setProperty(
+        "--travel",
+        String(
+          reduced.matches
+            ? 0
+            : Math.max(0, Math.min(1, 1 - rect.top / innerHeight))
+        )
+      );
     }
     function scroll() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -89,6 +97,16 @@ export default function Showcase() {
       id='studio'
       aria-label='Interactive feature tour'
     >
+      <div className={s.ribbon} aria-hidden='true'>
+        <div>
+          {Array.from({ length: 3 }, (_, i) => (
+            <span key={i}>
+              Draw <Mark /> <i>Prototype</i> <Mark /> Animate <Mark />{" "}
+              <i>Export</i> <Mark />
+            </span>
+          ))}
+        </div>
+      </div>
       <div className={s.info}>
         <div className={s.eyebrow}>
           <Mark /> Inside the editor

@@ -291,3 +291,44 @@
     transition: none;
   }
 }
+
+.showcase {
+  position: relative;
+  padding-top: calc(clamp(80px, 9vw, 160px) + 9vw);
+  overflow: clip;
+}
+.ribbon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: #ff642e;
+  color: #190e0a;
+}
+.ribbon > div,
+.ribbon span {
+  display: flex;
+  align-items: center;
+  width: max-content;
+}
+.ribbon > div {
+  transform: translate3d(calc(-4vw - var(--travel, 0) * 65vw), 0, 0);
+}
+.ribbon span {
+  font-size: max(44px, 7.7vw);
+  line-height: 1.25;
+  letter-spacing: -0.085em;
+  font-weight: 600;
+}
+.ribbon i {
+  font:
+    italic 1.1em/1 Georgia,
+    serif;
+}
+.ribbon svg {
+  width: max(26px, 4vw);
+  height: auto;
+  margin: 0 3vw;
+  transform: rotate(calc(var(--travel, 0) * 190deg));
+}
