@@ -1,3 +1,4 @@
+import { Run, useRuntime } from "./Runtime";
 import React, { useState, useRef, useEffect } from "react";
 import { N, family, bounds, children } from "./model";
 import { layout } from "./layout";
@@ -12,6 +13,8 @@ function normalized(ns: N[], v: N) {
   );
 }
 export function Present({ e }: { e: Editor }) {
+  const rt = useRuntime(e.nodes);
+  const [position, move] = useState({ x: 0, y: 0 });
   const frames = e.nodes.filter((v) => v.kind === "frame");
   const start =
     frames.find(
@@ -30,7 +33,30 @@ export function Present({ e }: { e: Editor }) {
     raf = useRef(0);
   const current = stack[stack.length - 1],
     view = overlay || current;
+  useEffect(() => {
+    move({ x: 0, y: 0 });
+    rt.input.current.scroll = 0;
+  }, [view?.id, rt.input]);
   function activate(v: N) {
+    if (v.rule) {
+      const rule = v.rule;
+      if (
+        rule.variable &&
+        (rt.values.get(rule.variable) ?? "") !== rule.equals
+      ) {
+        if (!rule.otherwise) return;
+        v = { ...v, action: "go", target: rule.otherwise };
+      } else {
+        for (const field of Array.from(
+          document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
+            ".show .liveInput"
+          )
+        ))
+          if (!field.reportValidity()) return;
+        if (rule.write) rt.write(rule.write, rule.value);
+      }
+    }
+
     if (v.action === "link" && v.url) {
       if (confirm("Open " + v.url + "?"))
         window.open(v.url, "_blank", "noopener,noreferrer");
@@ -87,6 +113,8 @@ export function Present({ e }: { e: Editor }) {
     const set = family(e.nodes, [view.id]),
       list = e.nodes.filter((v) => set.has(v.id));
     const listener = (ev: KeyboardEvent) => {
+      if ((ev.target as Element)?.closest?.("input,select,textarea,button"))
+        return;
       const v = list.find(
         (c) => c.trigger === "key" && (c.key || "Enter") === ev.key
       );
@@ -131,10 +159,27 @@ export function Present({ e }: { e: Editor }) {
         Object.assign(next, { [key]: variant[key] });
     return next;
   }
+  const [width, height] = rt.device ?? [];
+  const screens = React.useMemo(() => {
+    const result = new Map<string, N[]>();
+    if (width && height) {
+      for (const screen of [current, overlay]) {
+        if (!screen) continue;
+        const d = structuredClone(e.doc);
+        const frame = d.nodes.find((n) => n.id === screen.id);
+        if (!frame) continue;
+        frame.w = width;
+        frame.h = height;
+        result.set(screen.id, layout(d, e.doc).nodes);
+      }
+    }
+    return result;
+  }, [e.doc, width, height, current, overlay]);
   function display(v: N) {
+    const [dw, dh] = rt.device || [v.w, v.h];
     const scale = Math.min(
-        (innerWidth - 32) / v.w,
-        (innerHeight - 95) / v.h,
+        (innerWidth - 48) / dw,
+        (innerHeight - 135) / dh,
         1.5
       ),
       scroll = v.scroll || "none",
@@ -148,10 +193,13 @@ export function Present({ e }: { e: Editor }) {
           ? Math.max(v.h, size.y + size.h)
           : v.h;
     const old = previous ? family(e.nodes, [previous.id]) : new Set();
-    const data = normalized(e.nodes, v)
+    const source = screens.get(v.id) ?? e.nodes;
+    const data = normalized(source, v)
+      .map(rt.render)
       .map(stateOf)
       .map((c) => {
         if (c.id === v.id) return { ...c, clip: false };
+        if (c.fixed) return { ...c, x: c.x + position.x, y: c.y + position.y };
         if (action?.transition === "smart" && t < 1) {
           const src = e.nodes.find(
             (a) => old.has(a.id) && a.name === c.name && a.kind === c.kind
@@ -173,7 +221,11 @@ export function Present({ e }: { e: Editor }) {
                 type === "leave" ? "" : type === "press" ? "active" : "hover",
             }));
         }
-        if (c && (c.trigger || "click") === type && (c.target || c.action)) {
+        if (
+          c &&
+          (c.trigger || "click") === type &&
+          (c.target || c.action || c.rule)
+        ) {
           ev.stopPropagation();
           activate(c);
           break;
@@ -185,8 +237,13 @@ export function Present({ e }: { e: Editor }) {
       <div
         key={v.id}
         style={{
-          width: v.w * scale,
-          height: v.h * scale,
+          filter: rt.filter,
+          borderRadius: rt.device ? (dw < 500 ? 32 : 14) : 0,
+          boxShadow: rt.device
+            ? "0 0 0 8px #292827,0 0 0 10px #787675,0 18px 64px black"
+            : undefined,
+          width: dw * scale,
+          height: dh * scale,
           overflow: scroll === "none" ? "hidden" : "auto",
           opacity: action?.transition === "fade" ? t : 1,
           transform:
@@ -196,7 +253,25 @@ export function Present({ e }: { e: Editor }) {
                 ? "scale(" + (0.8 + 0.2 * t) + ")"
                 : undefined,
         }}
+        onScroll={(ev) => {
+          const el = ev.currentTarget;
+          move({ x: el.scrollLeft / scale, y: el.scrollTop / scale });
+          rt.input.current.scroll =
+            el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight);
+        }}
+        onPointerMove={(ev) => {
+          const r = ev.currentTarget.getBoundingClientRect();
+          rt.input.current["pointer X"] = (ev.clientX - r.left) / r.width;
+          rt.input.current["pointer Y"] = (ev.clientY - r.top) / r.height;
+        }}
         onClick={(ev) => {
+          if (!(ev.target as Element).closest(".liveInput"))
+            rt.log(
+              (ev.target as Element)
+                .closest("[data-node]")
+                ?.getAttribute("data-node") || "canvas"
+            );
+
           ev.stopPropagation();
           fire(ev, "click");
         }}
@@ -219,11 +294,29 @@ export function Present({ e }: { e: Editor }) {
       >
         <svg
           style={{ maxWidth: "none" }}
-          width={w * scale}
-          height={h * scale}
-          viewBox={"0 0 " + w + " " + h}
+          width={
+            (rt.device ? Math.max(dw, scroll === "none" ? dw : w) : w) * scale
+          }
+          height={
+            (rt.device ? Math.max(dh, scroll === "none" ? dh : h) : h) * scale
+          }
+          viewBox={
+            "0 0 " +
+            (rt.device ? Math.max(dw, scroll === "none" ? dw : w) : w) +
+            " " +
+            (rt.device ? Math.max(dh, scroll === "none" ? dh : h) : h)
+          }
         >
-          <Scene nodes={data} root={v.id} />
+          <Run.Provider
+            value={{
+              input: rt.sample,
+              values: rt.values,
+              write: rt.write,
+              activate,
+            }}
+          >
+            <Scene nodes={data} root={v.id} />
+          </Run.Provider>
         </svg>
       </div>
     );
@@ -238,6 +331,7 @@ export function Present({ e }: { e: Editor }) {
         </button>
         <button
           onClick={() => {
+            rt.reset();
             nav(start ? [start] : []);
             popup(undefined);
           }}
@@ -253,9 +347,11 @@ export function Present({ e }: { e: Editor }) {
         >
           Fullscreen
         </button>
+        {rt.menu}
         <button onClick={() => e.open("")}>Exit</button>
       </nav>
       {current ? display(current) : <p>Create a frame to present a flow.</p>}
+      {rt.controls}
       {overlay && (
         <div className='veil' onClick={() => popup(undefined)}>
           {display(overlay)}

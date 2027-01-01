@@ -1,3 +1,4 @@
+import { creative } from "./creative";
 import { z } from "zod";
 const num = z.number().finite().min(-1e6).max(1e6);
 const size = num.min(0.01);
@@ -54,6 +55,7 @@ const key = z.object({
   r: num,
 });
 const node = z.object({
+  ...creative,
   id,
   parent: id,
   page: id,
@@ -247,6 +249,9 @@ const node = z.object({
       "fractal",
       "dither",
       "organic",
+      "marble",
+      "fabric",
+      "metal",
       "noise",
     ])
     .optional(),

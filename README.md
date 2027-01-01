@@ -37,9 +37,33 @@ Open **Studio tools** in the top bar or the document menu.
 | 3D | Orbit and light a mesh in WebGL 2. Import a self-contained GLB up to 12 MB. The stage uses one adjustable material. Models up to 1.3 MB can reopen from the selected render. Larger models insert as images. |
 | Assistant | Sign in and verify your address. Select an image to reconstruct a frame with editable text and flat regions. Analyze the page for alignment and contrast issues or insert a suggested layer. |
 
-The assistant uses nearest-neighbor prediction, sibling alignment statistics and contrast checks. Analysis sends up to 300 layer records containing geometry, colors and identifiers. English OCR and portrait segmentation run in the browser and may download models. Complex backgrounds, text and spacing may need correction. No paid language model is called. The server checks verified sessions and counts up to 30 actions per account per database day across analysis, screenshot conversion and portrait cutouts. Failed attempts after authorization count too.
+The assistant uses nearest-neighbor prediction, sibling alignment statistics and contrast checks. Analysis sends up to 300 layer records containing geometry, colors and identifiers. English OCR and portrait segmentation run in the browser and may download models. Complex backgrounds, text and spacing may need correction. No paid language model is called. The server checks verified sessions and counts up to 30 actions per account per database day across analysis, screenshot conversion, portrait cutouts and hand tracking starts. Failed attempts after authorization count too.
 
 Cloud designs must open online. Once loaded, edits can continue during a connection loss. Pending changes are journaled in tab storage by account and file, then merged on reconnection. Changes already committed on a conflicting layer take priority. Keep the tab open until it says **Synced**. A reload needs online verification and recovery depends on available session storage. Closing a tab can discard offline work.
+
+## Creative studio
+
+Select a layer, then open **Studio tools**. For a quick interactive demo, put a shape inside a frame. Under **Motion nodes**, connect pointer X to rotation, set gain to 90 and offset to -45, then run the presentation. Move across the frame to turn the shape.
+
+### Design
+
+- **Materials** adds glass distortion, color separation, frost, procedural textures and an editable effect stack. Glass needs detail behind the layer. Backdrop filters and perspective rendering vary by browser and export format.
+- **Warp & blend** lets you drag four corners or select two sibling layers and generate intermediate layers. Blends interpolate properties, not arbitrary vector topology.
+- **Typography** controls variable font axes, optical sizing, kerning, ligatures and numerals. Choose a font that supports the settings.
+
+### Motion
+
+- **Motion nodes** uses rows of connected inputs, transforms and outputs. Stack rows to combine signals. For parallax, set vertical overflow on a frame with content past its bottom, then add scroll motion or pin a child.
+- **Curve & path** edits easing with two handles. Baking a sibling path replaces the selected layer’s motion keys with 101 samples over 2.5 seconds.
+- **Particles** adds a pointer-responsive emitter. **Shader** runs GLSL locally with WebGL and inserts the current frame as a still image. Shader code does not run in a shared presentation.
+- Open **Present → Simulation** for audio files, microphone input or hand tracking. Camera and microphone require permission. Media stays in the browser. Starting hand tracking requires a verified account, uses one assistant action and downloads a model. Live signals are for playback. Use motion keys for repeatable video exports.
+
+### Prototypes
+
+- In **Prototype**, assign a field to a variable such as `answer`. Put `{{answer}}` in a text layer to show the value. Add a condition to a button to write a value or branch to another frame. Form input stays in the presentation.
+- Bind a text layer to a public HTTPS JSON endpoint and a property path. The viewer must approve each fetch. The browser omits credentials and the endpoint must allow cross-origin reads. Keep secrets out of URLs saved in files.
+- Use **Present → Simulation** to try phone, tablet and desktop layouts or approximate vision differences. These previews cannot certify accessibility.
+- Enter a usability task and ask the participant to start it. With consent, the session records click targets and timing locally. Finish and export the session as JSON. Field values are excluded.
 
 ## Around the canvas
 

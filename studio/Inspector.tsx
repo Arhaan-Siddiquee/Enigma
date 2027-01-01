@@ -662,6 +662,9 @@ export function Inspector({ e }: { e: Editor }) {
               "fractal",
               "clouds",
               "organic",
+              "marble",
+              "fabric",
+              "metal",
             ])}
             {num("seed", "Seed", 1)}
             {num("scale", "Tile", 100, 2)}

@@ -925,3 +925,17 @@
 .studio .sizes{grid-template-columns:repeat(3,1fr)}
 .studio .comparison svg,.studio .sizes svg{width:100%;height:240px;background:#85858518}
 @media(max-width:740px){.studio .labs{display:block}.studio .labs nav{flex-direction:row;flex-wrap:wrap}.studio .sizes{grid-template-columns:1fr}}
+.studio .labs nav{max-height:68vh;overflow:auto;position:sticky;top:0;background:var(--bg);z-index:2}
+.studio .labs .sample,.studio .labs .controlPad{width:100%;height:235px;background:repeating-linear-gradient(-45deg,#50453c,#50453c 28px,#292329 28px,#292329 56px);touch-action:none}
+.studio .labs .controlPad{background:#19161a;height:350px}
+.studio .labs .controlPad circle{cursor:grab}
+.studio .labs button[aria-pressed=true]{color:#ff763b;background:#ff640021}
+.studio .labs .row label{flex:1;min-width:100px;margin:3px}
+.studio .labs .row input,.studio .labs .row select{display:block;max-width:100%}
+.studio .show nav{display:flex;flex-wrap:wrap;max-width:96vw;max-height:25vh;overflow:auto}
+.studio .show .session{position:absolute;left:12px;bottom:12px;z-index:6;background:#211b19;color:white;padding:10px;border-radius:12px;max-width:min(96vw,470px);max-height:50vh;overflow:auto}
+.studio .show .session button{background:#ffffff15;margin:4px;padding:7px}
+.studio .show :focus-visible{outline:3px solid #fc6932;outline-offset:2px}
+.studio .show .liveInput{width:100%;height:100%;padding:5px;color:#181414;background:white;border:2px solid #777;border-radius:4px;pointer-events:auto}
+.studio .show .liveInput:user-invalid{border-color:#ff4242}
+@media(max-width:740px){.studio .labs nav{position:static;max-height:160px}}

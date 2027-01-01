@@ -1,3 +1,5 @@
+import { Interactive, Run } from "./Runtime";
+import { filterStack, project } from "./creative";
 import React, { useId, useMemo } from "react";
 import { N, tree, Box } from "./model";
 import { lines } from "./layout";
@@ -47,6 +49,7 @@ function Layer({
   ctx: Context;
   ghost?: boolean;
 }) {
+  const runtime = React.useContext(Run);
   const id = "s" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const { w, h, kind, gradient: g, stops, shadows = [] } = n;
   const url = (suffix: string) => "url(#" + id + suffix + ")";
@@ -99,7 +102,24 @@ function Layer({
       style={{
         fontFamily: n.font || "Arial",
         fontSize: fs,
-        fontWeight: n.weight || 400,
+        fontWeight: n.axes?.weight || n.weight || 400,
+        fontKerning: n.axes?.kern === false ? "none" : "normal",
+        fontVariationSettings: n.axes
+          ? '"wdth" ' +
+            n.axes.width +
+            ', "wght" ' +
+            n.axes.weight +
+            ', "opsz" ' +
+            n.axes.optical
+          : undefined,
+        fontFeatureSettings: n.axes
+          ? '"liga" ' +
+            Number(n.axes.liga) +
+            ', "kern" ' +
+            Number(n.axes.kern) +
+            ', "tnum" ' +
+            Number(n.axes.numbers)
+          : undefined,
         fontStyle: n.italic ? "italic" : "normal",
         textDecoration: [
           n.underline ? "underline" : "",
@@ -137,6 +157,23 @@ function Layer({
     <g
       data-node={ghost ? undefined : n.id}
       data-name={n.name}
+      {...(runtime && !ghost && !n.field && (n.action || n.target || n.rule)
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": n.name,
+            onKeyDown: (ev: React.KeyboardEvent) => {
+              if (
+                ev.target === ev.currentTarget &&
+                (ev.key === "Enter" || ev.key === " ")
+              ) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                runtime.activate(n);
+              }
+            },
+          }
+        : {})}
       transform={matrix(n)}
       opacity={n.opacity}
       style={{
@@ -145,6 +182,36 @@ function Layer({
       }}
     >
       <defs>
+        {n.refraction ? (
+          <filter id={id + "lens"} colorInterpolationFilters='sRGB'>
+            <feTurbulence
+              type='fractalNoise'
+              baseFrequency='.012'
+              numOctaves='2'
+              result='waves'
+            />
+            <feDisplacementMap
+              in='SourceGraphic'
+              in2='waves'
+              scale={n.refraction}
+              xChannelSelector='R'
+              yChannelSelector='G'
+              result='lens'
+            />
+            <feOffset in='lens' dx={n.refraction * 0.08} result='right' />
+            <feColorMatrix
+              in='right'
+              values='1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'
+              result='red'
+            />
+            <feColorMatrix
+              in='lens'
+              values='0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0'
+              result='cyan'
+            />
+            <feBlend in='red' in2='cyan' mode='screen' />
+          </filter>
+        ) : null}
         {kind === "image" || n.clip || n.glass || tex ? (
           <clipPath id={id + "clip"}>{body}</clipPath>
         ) : null}
@@ -269,14 +336,24 @@ function Layer({
           {n.name}
         </text>
       )}
-      <g style={{ filter: n.blur ? "blur(" + n.blur + "px)" : undefined }}>
+      <g
+        style={{
+          filter: filterStack(n),
+          transform: project(n),
+          transformOrigin: "0 0",
+        }}
+      >
         {n.glass ? (
           <foreignObject width={w} height={h} clipPath={url("clip")}>
             <div
               style={{
                 width: "100%",
                 height: "100%",
-                backdropFilter: "blur(" + n.glass + "px)",
+                backdropFilter:
+                  (n.refraction ? url("lens") + " " : "") +
+                  "blur(" +
+                  n.glass +
+                  "px)",
                 background:
                   "linear-gradient(" +
                   (n.light || 135) +
@@ -357,6 +434,7 @@ function Layer({
             </g>
           )}
         </g>
+        {runtime && !ghost && (n.field || n.particles) && <Interactive n={n} />}
         {kind === "comment" && (
           <text x={8} y={20} fontSize={14}>
             {n.text}

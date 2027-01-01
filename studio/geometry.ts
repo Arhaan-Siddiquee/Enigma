@@ -246,6 +246,26 @@ export function texture(n: N, gradient = false) {
         alpha = weights.reduce((a, w, i) => a + w * stops[i].alpha, 0) / total;
       } else
         switch (n.texture) {
+          case "marble":
+            alpha =
+              0.5 +
+              0.48 *
+                Math.sin(
+                  24 * x + 10 * noise(4 * x, 4 * y) + 4 * noise(12 * x, 12 * y)
+                );
+            break;
+          case "metal":
+            alpha =
+              0.5 +
+              0.32 * Math.sin(12 * (x + y)) +
+              0.17 * Math.sin(320 * y + rand());
+            break;
+          case "fabric":
+            alpha =
+              0.42 +
+              0.25 * Math.cos(i * 1.57) * Math.sin(j * 1.57) +
+              rand() * 0.18;
+            break;
           case "paper":
             alpha = 0.4 * alpha + 0.6 * noise(x * 10, y * 50);
             break;

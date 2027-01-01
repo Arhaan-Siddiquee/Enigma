@@ -1,3 +1,4 @@
+import { easing } from "./creative";
 import type { N } from "./model";
 export function spring(
   t: number,
@@ -45,6 +46,8 @@ export function at(n: N, time: number) {
   return interpolate(
     { ...n, ...a },
     { ...n, ...b },
-    a === b ? 1 : Math.max(0, (time - a.time) / (b.time - a.time))
+    a === b
+      ? 1
+      : easing(Math.max(0, (time - a.time) / (b.time - a.time)), n.curve)
   );
 }

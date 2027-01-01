@@ -1,3 +1,4 @@
+import { Creative } from "./CreativePanel";
 import { useCallback, useEffect, useState, lazy, Suspense } from "react";
 import { auth } from "./Access";
 import type { Editor } from "./useEditor";
@@ -137,6 +138,14 @@ export function Comparison({
 }
 const tabs = [
   "Workspace",
+  "Materials",
+  "Warp & blend",
+  "Typography",
+  "Motion nodes",
+  "Curve & path",
+  "Particles",
+  "Shader",
+  "Prototype",
   "Breakpoints",
   "Mesh",
   "Network",
@@ -161,7 +170,9 @@ export function StudioTools({ e }: Props) {
         ))}
       </nav>
       <section key={tab}>
-        {tab === "Workspace" ? (
+        {tabs.slice(1, 9).includes(tab) ? (
+          <Creative tab={tab} e={e} />
+        ) : tab === "Workspace" ? (
           <Workspace e={e} />
         ) : tab === "Breakpoints" ? (
           <Breakpoints e={e} />
