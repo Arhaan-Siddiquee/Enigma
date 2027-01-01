@@ -40,7 +40,7 @@ Section "Enigma Studio"
   WriteRegStr HKCU "Software\Classes\.enigma\OpenWithProgids" "Enigma.Studio" ""
   !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\EnigmaStudio"
   WriteRegStr HKCU "${APPKEY}" "DisplayName" "Enigma Studio"
-  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.0.1"
   WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\Enigma.exe"
   WriteRegStr HKCU "${APPKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegDWORD HKCU "${APPKEY}" "NoModify" 1

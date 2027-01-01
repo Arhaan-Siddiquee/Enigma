@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { QuickTour } from "./QuickTour";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { Access, Viewer, AccountButton } from "./Access";
 import { Mark } from "@/components/Mark";
 import { useEditor, Editor, Tool } from "./useEditor";
@@ -254,6 +255,16 @@ export default function Studio() {
     { doc, open, panel, n, select, ids, prefs, pref, focus } = e;
   const [position, place] = useState({ x: 0, y: 0 }),
     [query, search] = useState("");
+  const [tour, showTour] = useState(
+    () =>
+      e.id === "local-workspace" &&
+      !panel &&
+      !localStorage.getItem("enigma:tour")
+  );
+  const endTour = useCallback(() => {
+    showTour(false);
+    localStorage.setItem("enigma:tour", "seen");
+  }, []);
   const cmd = commands(e),
     popup = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -644,6 +655,7 @@ export default function Studio() {
           Restore UI · Tab
         </button>
       )}
+      {e.ready && tour && !focus && !panel && <QuickTour close={endTour} />}
       {panel === "Context" && (
         <div
           ref={popup}
@@ -674,6 +686,16 @@ export default function Studio() {
               }}
               placeholder='Search commands and shortcuts…'
             />
+            {panel === "Shortcuts" && (
+              <button
+                onClick={() => {
+                  open("");
+                  showTour(true);
+                }}
+              >
+                Replay quick tour
+              </button>
+            )}
             {panel === "Shortcuts" && (
               <p>
                 Click a shortcut to change it. Use mod for Ctrl or ⌘. Space

@@ -2,13 +2,13 @@
 
 [Windows x64 installer](https://test-enigma-nine.vercel.app/Enigma-Setup-x64.exe) · [Studio](https://test-enigma-nine.vercel.app/editor) · [Interactive tour](https://test-enigma-nine.vercel.app/#studio) · [Watch the screen recording](https://test-enigma-nine.vercel.app/demo.mp4) · [Download the Orbit file](https://test-enigma-nine.vercel.app/orbit.enigma)
 
-Enigma is a Windows and browser editor for drawing interfaces, building components and trying out flows. Open a blank canvas without signing up. Your first draft stays on this device.
+Enigma is a Windows and browser editor for drawing interfaces, building components and trying out flows. Open a blank canvas without signing up. Your first draft stays on this device. Replay the three-step tour anytime from **? → Replay quick tour**.
 
 [![Screen recording of editing the Orbit exhibition artwork and trying its ticket prototype](docs/demo.webp)](https://test-enigma-nine.vercel.app/demo.mp4)
 
 ## Windows desktop
 
-[Download Enigma Studio 1.0 for Windows x64](https://test-enigma-nine.vercel.app/Enigma-Setup-x64.exe). Run the installer, then open Enigma Studio from Start. It installs for your Windows account. The installer is unsigned and Windows may show an unknown publisher warning.
+[Download Enigma Studio 1.0.1 for Windows x64](https://test-enigma-nine.vercel.app/Enigma-Setup-x64.exe). Run the installer, then open Enigma Studio from Start. It installs for your Windows account. The installer is unsigned and Windows may show an unknown publisher warning.
 
 Use Windows 10 or 11 x64 with .NET Framework 4.8 and Microsoft Edge WebView2. If the runtime is missing, the app offers to open Microsoft's download page. The packaged editor, default font and local documents work offline once the runtime is installed.
 
@@ -16,7 +16,7 @@ Use Windows 10 or 11 x64 with .NET Framework 4.8 and Microsoft Edge WebView2. If
 - **Ctrl+L** opens a shared Enigma link. Use email and password for desktop sign-in. Google sign-in is available in the browser. Private files, invitations, AI and remote assets require a connection. Signing in does not upload your drafts. Use **Share → Create private copy** to collaborate.
 - The Windows app and your browser have separate local workspaces. Move drafts between them with `.enigma` files. To update, close Enigma and run the new installer. Uninstalling from Windows Settings preserves drafts and session data under `%LOCALAPPDATA%\Enigma Studio\Profile`. Sign out before uninstalling on a shared device.
 
-Verify this release using `Get-FileHash .\Enigma-Setup-x64.exe -Algorithm SHA256`. The expected digest is `4833e8ed25021d589f5d1e50cf1655126756b0845f9ff3b99348d1660ee7cedc`.
+Verify this release using `Get-FileHash .\Enigma-Setup-x64.exe -Algorithm SHA256`. The expected digest is `527c679e659ea69c4d987fcb7e431ac4d61fcd411e8cc3ec60c41dd2497d6980`.
 
 ### Build the desktop app
 

@@ -47,6 +47,12 @@ async function launch() {
 }
 try {
   let p = await launch();
+  const tour = p.getByRole("region", { name: "Quick tour" });
+  await tour.getByText("Draw a screen").waitFor();
+  await tour.getByText("Next").click();
+  await tour.getByText("Add motion").waitFor();
+  await tour.getByText("Next").click();
+  await tour.getByText("Done").click();
   await p.keyboard.press("r");
   await p.mouse.click(740, 370);
   await p.locator(".layer").first().waitFor();
@@ -58,6 +64,7 @@ try {
   assert.equal(JSON.parse(raw).nodes.length, 1);
   await ctx.close();
   p = await launch();
+  assert.equal(await p.getByRole("region", { name: "Quick tour" }).count(), 0);
   await p.locator(".layer").first().waitFor();
   await p.evaluate(
     (data) =>

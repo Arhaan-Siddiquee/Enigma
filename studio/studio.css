@@ -939,3 +939,32 @@
 .studio .show .liveInput{width:100%;height:100%;padding:5px;color:#181414;background:white;border:2px solid #777;border-radius:4px;pointer-events:auto}
 .studio .show .liveInput:user-invalid{border-color:#ff4242}
 @media(max-width:740px){.studio .labs nav{position:static;max-height:160px}}
+
+.studio .quickTour {
+  position:fixed;
+  z-index:12;
+  width:min(258px, calc(100vw - 20px));
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  box-shadow:0 12px 36px #0004;
+  background:var(--panel);
+}
+.studio .quickTour::before {
+  content:"";
+  position:absolute;
+  width:12px;
+  height:12px;
+  left:var(--tip);
+  background:var(--panel);
+  transform:translateX(-50%) rotate(45deg);
+}
+.studio .quickTour[data-side="above"]::before { bottom:-6px }
+.studio .quickTour[data-side="below"]::before { top:-6px }
+.studio .quickTour strong { font-size:14px }
+.studio .quickTour strong span { color:var(--a); font-size:12px; margin-right:12px }
+.studio .quickTour p { color:var(--sub); margin:6px 0 12px; line-height:1.5 }
+.studio button.tourTarget { outline:2px solid var(--a); outline-offset:-2px; color:var(--a) }
+@media (prefers-reduced-motion:no-preference) {
+  .studio .quickTour {transition:left .22s ease,top .22s ease}
+}
