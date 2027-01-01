@@ -78,6 +78,15 @@ export function Panels({ e }: { e: Editor }) {
               Duplicate locally
             </button>
             <button onClick={() => open("Account")}>Files & invitations</button>
+            {document.documentElement.hasAttribute("data-desktop") && (
+              <button
+                onClick={() =>
+                  window.dispatchEvent(new Event("enigma-open-link"))
+                }
+              >
+                Open shared link · Ctrl+L
+              </button>
+            )}
             <button
               onClick={() =>
                 choose(".enigma,.json,image/*", (f) => load(e, f), e.notify)

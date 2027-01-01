@@ -112,16 +112,18 @@ function Login() {
           ? "Enter the code sent to " + email + "."
           : "Sign in to open private files, send invitations and collaborate."}
       </p>
-      {!code && mode !== "recover" && (
-        <button
-          className='social'
-          type='button'
-          disabled={busy}
-          onClick={() => submit(true)}
-        >
-          Continue with Google <ArrowUpRight />
-        </button>
-      )}
+      {!code &&
+        mode !== "recover" &&
+        !document.documentElement.hasAttribute("data-desktop") && (
+          <button
+            className='social'
+            type='button'
+            disabled={busy}
+            onClick={() => submit(true)}
+          >
+            Continue with Google <ArrowUpRight />
+          </button>
+        )}
       {!code && (
         <label>
           Email

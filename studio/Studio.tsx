@@ -9,6 +9,7 @@ import { Layers } from "./Layers";
 import { Field } from "./Controls";
 import { Panels } from "./Panels";
 import { load, choose, google } from "./media";
+import { download } from "./output";
 import { newLocal } from "./storage";
 import {
   MousePointer2,
@@ -122,6 +123,15 @@ function commands(e: Editor): Cmd[] {
         ["Delete", "delete", e.remove],
       ];
   const global: Cmd[] = [
+    [
+      "Save .enigma",
+      "mod+s",
+      () =>
+        download(
+          new Blob([JSON.stringify(e.doc)], { type: "application/json" }),
+          e.doc.name + ".enigma"
+        ),
+    ],
     ["Studio tools", "", () => open("Studio tools")],
     ["Undo", "mod+z", () => e.undo()],
     ["Redo", "mod+shift+z", () => e.undo(true)],

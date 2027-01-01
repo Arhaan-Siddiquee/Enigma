@@ -20,7 +20,7 @@ import { simulate } from "./tools";
 import type { analyze } from "../lib/assist";
 import { reconstruct } from "./media";
 import { shape, texture } from "./geometry";
-const Model = lazy(() => import("./Model"));
+const Model = lazy(() => import("./ModelPanel"));
 type Props = { e: Editor };
 type Version = { id: string; label: string; created: string };
 export function CloudVersions({

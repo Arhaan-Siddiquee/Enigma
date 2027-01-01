@@ -1,0 +1,12 @@
+:root {
+  --font-work-sans: "Work Sans Variable";
+  color-scheme: dark;
+}
+body {
+  background: #100e0d;
+  color: #fff9f5;
+  font-family: var(--font-work-sans), Arial, sans-serif;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}

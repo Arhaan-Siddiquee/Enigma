@@ -1,10 +1,26 @@
 # Enigma
 
-[Studio](https://test-enigma-nine.vercel.app/editor) · [Interactive tour](https://test-enigma-nine.vercel.app/#studio) · [Watch the screen recording](https://test-enigma-nine.vercel.app/demo.mp4) · [Download the Orbit file](https://test-enigma-nine.vercel.app/orbit.enigma)
+[Windows x64 installer](https://test-enigma-nine.vercel.app/Enigma-Setup-x64.exe) · [Studio](https://test-enigma-nine.vercel.app/editor) · [Interactive tour](https://test-enigma-nine.vercel.app/#studio) · [Watch the screen recording](https://test-enigma-nine.vercel.app/demo.mp4) · [Download the Orbit file](https://test-enigma-nine.vercel.app/orbit.enigma)
 
-Enigma is a browser editor for drawing interfaces, building components and trying out flows. Open a blank canvas without signing up. Your first draft stays in this browser.
+Enigma is a Windows and browser editor for drawing interfaces, building components and trying out flows. Open a blank canvas without signing up. Your first draft stays on this device.
 
 [![Screen recording of editing the Orbit exhibition artwork and trying its ticket prototype](docs/demo.webp)](https://test-enigma-nine.vercel.app/demo.mp4)
+
+## Windows desktop
+
+[Download Enigma Studio 1.0 for Windows x64](https://test-enigma-nine.vercel.app/Enigma-Setup-x64.exe). Run the installer, then open Enigma Studio from Start. It installs for your Windows account. The installer is unsigned and Windows may show an unknown publisher warning.
+
+Use Windows 10 or 11 x64 with .NET Framework 4.8 and Microsoft Edge WebView2. If the runtime is missing, the app offers to open Microsoft's download page. The packaged editor, default font and local documents work offline once the runtime is installed.
+
+- **Ctrl+S** saves a portable copy. **Ctrl+O** imports a document or image. Windows **Open with → Enigma Studio** imports a local `.enigma` file as a new draft. Editing a draft leaves the original file intact.
+- **Ctrl+L** opens a shared Enigma link. Use email and password for desktop sign-in. Google sign-in is available in the browser. Private files, invitations, AI and remote assets require a connection. Signing in does not upload your drafts. Use **Share → Create private copy** to collaborate.
+- The Windows app and your browser have separate local workspaces. Move drafts between them with `.enigma` files. To update, close Enigma and run the new installer. Uninstalling from Windows Settings preserves drafts and session data under `%LOCALAPPDATA%\Enigma Studio\Profile`. Sign out before uninstalling on a shared device.
+
+Verify this release using `Get-FileHash .\Enigma-Setup-x64.exe -Algorithm SHA256`. The expected digest is `4833e8ed25021d589f5d1e50cf1655126756b0845f9ff3b99348d1660ee7cedc`.
+
+### Build the desktop app
+
+On Linux, install Node.js 22+, Mono with Windows Forms and mcs, NSIS 3, ImageMagick, curl and unzip. Run `npm ci` and `npm run desktop:build`. The script verifies the pinned WebView2 SDK and writes `build/Enigma-Setup-x64.exe`. The site serves the release copy in `public/`. To exercise the bundled editor offline, install Playwright Chromium or set `CHROMIUM_PATH` and run `npm run desktop:test`. The test simulates the host in Chromium. Windows is required to test native installation, shell integration and system dialogs.
 
 ## Try the file in the recording
 

@@ -1,7 +1,7 @@
 "use client";
 import {
   ArrowDown,
-  ArrowUpRight,
+  Download,
   Menu,
   X,
   Play,
@@ -9,7 +9,7 @@ import {
   MoveHorizontal,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Brand, Launch, repository, Mark } from "./Brand";
+import { Brand, Launch, Mark } from "./Brand";
 import styles from "./landing.module.css";
 import s from "./scene.module.css";
 import { animate } from "./sculpture";
@@ -52,8 +52,12 @@ function Navigation() {
         <a href='#features'>Process</a>
         <a href='#studio'>Studio</a>
         <a href='#playground'>Playground</a>
-        <a href={repository} target='_blank' rel='noopener noreferrer'>
-          GitHub <ArrowUpRight size={15} aria-hidden='true' />
+        <a
+          href='/Enigma-Setup-x64.exe'
+          download
+          title='Download Enigma Studio for Windows x64'
+        >
+          Windows <Download size={15} aria-hidden='true' />
         </a>
       </nav>
       <div className={styles.actions}>
