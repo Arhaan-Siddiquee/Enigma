@@ -94,32 +94,3 @@ Select a layer, then open **Studio tools**. For a quick interactive demo, put a 
 | Tab | Hide or restore the panels |
 
 Select overlapping shapes and choose **Build regions** to keep just the pieces you want. Turn a layer into a component and use named variants to switch between states. Add two keyframes in **Motion timeline** and record a WebM in a supported browser. Export the page or selection as PNG, JPEG, WebP, SVG or raster PDF.
-
-## Run locally
-
-Use Node 22 or 24 and npm.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open [the local editor](http://localhost:3000/editor). Local files use IndexedDB. Clearing site data removes them. Fonts, OCR and portrait tools may download external assets.
-
-### Optional accounts and collaboration
-
-Use a dedicated Neon database with Neon Auth enabled. Run [the schema](db/schema.sql) as the database owner. Grant the app role usage on the enigma schema and select, insert, update and delete on its file, membership and presence tables. Grant select, insert and update on enigma.assist_usage, plus select, insert and delete on enigma.checkpoints. Keep auth tables separate. Enable Google and verified email with one-time codes in the auth settings and allow the exact origin of your deployment.
-
-Set these server-only variables in `.env.local` or your hosting provider.
-
-| Variable | Value |
-| --- | --- |
-| DATABASE_URL | Connection string for the restricted app role |
-| NEON_AUTH_BASE_URL | Auth endpoint for the same database branch |
-| NEON_AUTH_COOKIE_SECRET | A strong random secret of at least 32 characters |
-
-Use HTTPS in production. Run `npm run build`, then `npm start`. Use separate credentials for development. The old public rooms are disconnected. Their data and keys are managed separately at the original provider.
-
-[Testing](docs/TESTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Native format](docs/DOCUMENT_FORMAT.md) · [Feature coverage](docs/FEATURE_MATRIX.md) · [Benchmarks](docs/PERFORMANCE.md)
-
-MIT as declared by the original project. Dependencies retain their own licenses. Interface icons use Lucide. Vector operations use Paper.js. OCR and segmentation use Tesseract.js and MediaPipe. Export uses jsPDF and JSZip.
